@@ -1,24 +1,26 @@
 import { API_BASE_URL } from '@global/functions/constants'
+import { MetricsObject } from '@global/functions/interface'
 
-export async function GET(request: Request): Promise<Response> {
-  const allowedDomains = ['reviewdb.mantikafasi.dev', 'localhost:8080', 'public.spin.rip']
-  if (!allowedDomains.includes(request.headers.get('host')!)) return new Response('Not allowed', { status: 403 })
+function readMetric(text: string, name: string): number | null {
+  const match = text.match(new RegExp(`${name}\\s([\\d.e+]+)`))
+  return match ? parseFloat(match[1]) : null
+}
 
-  const response = await fetch(API_BASE_URL + '/metrics').then((res: Response) => res.text()).then((text: string) => {
-    return {
-      totalReviews: parseFloat(text.match(/review_count\s([\d\.e\+]+)/)![1]),
-      totalUsers: parseFloat(text.match(/user_count\s([\d\.e\+]+)/)![1]),
-      totalRequests: parseFloat(text.match(/total_request\s([\d\.e\+]+)/)![1]),
-    }
-  }).catch((err: Error) => {
-    return {
-      totalReviews: 0,
-      totalUsers: 0,
-      totalRequests: 0,
-      error: err,
-    }
-  })
-  return new Response(JSON.stringify(response))
+export async function GET(): Promise<Response> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/metrics`, { cache: 'no-store' })
+    if (!res.ok) throw new Error(`metrics responded ${res.status}`)
+    const text = await res.text()
+    const totalReviews = readMetric(text, 'review_count')
+    const totalUsers = readMetric(text, 'user_count')
+    if (totalReviews === null || totalUsers === null) throw new Error('metrics missing from response')
+
+    const body: MetricsObject = { totalReviews, totalUsers }
+    return Response.json(body)
+  } catch (err) {
+    console.error(err)
+    return Response.json({ error: 'Metrics unavailable' }, { status: 502 })
+  }
 }
 
 export const runtime = 'edge'

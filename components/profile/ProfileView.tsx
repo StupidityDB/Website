@@ -10,7 +10,7 @@ import { getReviews, addReview, getReviewVotes } from '@global/functions/RDBAPI'
 import { useReviewActions } from '@global/functions/useReviewActions'
 import { Review, UserProfile } from '@global/functions/interface'
 import { notify } from '@global/functions/showToast'
-import { toProfileReviews } from '@global/functions/profileData'
+import { toProfileReviews, toVoteMap } from '@global/functions/profileData'
 import DiscordMessage from '@global/components/DiscordMessage'
 import { SITE_URL, UserType } from '@global/functions/constants'
 import Avatar from '@global/components/Avatar'
@@ -31,6 +31,8 @@ const ProfileView: React.FC<ProfileViewProps> = ({ discordID, profile, initialRe
   const reviewActions = useReviewActions()
   const [comment, setComment] = React.useState('')
   const [submitting, setSubmitting] = React.useState(false)
+  // State updates are async, so this catches a second Enter in the same tick
+  const sending = React.useRef(false)
   const [copied, setCopied] = React.useState(false)
 
   const router = useRouter()
@@ -53,8 +55,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ discordID, profile, initialRe
     if (!token) return
     let cancelled = false
     getReviewVotes({ discordID, token }).then((res) => {
-      if (cancelled || !res?.success) return
-      setUserVotes(Object.fromEntries(res.votes.map((v) => [v.reviewID, v.isUpvote])))
+      if (!cancelled) setUserVotes(toVoteMap(res))
     })
     return () => { cancelled = true }
   }, [discordID, token])
@@ -67,7 +68,9 @@ const ProfileView: React.FC<ProfileViewProps> = ({ discordID, profile, initialRe
       notify({ message: 'You must be logged in to review.', type: 'error' })
       return
     }
+    if (sending.current) return
 
+    sending.current = true
     setSubmitting(true)
     try {
       const res = await addReview({
@@ -90,6 +93,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ discordID, profile, initialRe
       console.error(err)
       notify({ message: (err as Error).message || 'An error occurred.', type: 'error' })
     } finally {
+      sending.current = false
       setSubmitting(false)
     }
   }
@@ -121,13 +125,19 @@ const ProfileView: React.FC<ProfileViewProps> = ({ discordID, profile, initialRe
 
   const handleCopyWidget = (): void => {
     const code = `<iframe src="${SITE_URL}/widget/${discordID}" width="100%" height="450" frameborder="0" style="border:none;border-radius:12px;"></iframe>`
+    if (!navigator.clipboard) {
+      notify({ message: 'Copying is not available here.', type: 'error' })
+      return
+    }
     navigator.clipboard.writeText(code).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
-    })
+    }).catch(() => notify({ message: 'Could not copy the embed code.', type: 'error' }))
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>): void => {
+    // Enter also confirms IME composition (keyCode 229 covers Safari)
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
       handleSendReview()

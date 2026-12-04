@@ -4,8 +4,9 @@ import { FaExternalLinkAlt } from 'react-icons/fa'
 import { AiOutlineLoading3Quarters } from 'react-icons/ai'
 
 import ReviewCard from '@global/components/dashboard/ReviewCard'
-import { getReviews } from '@global/functions/RDBAPI'
-import { useCurrentUser } from '@global/functions/session'
+import { getReviewVotes, getReviews } from '@global/functions/RDBAPI'
+import { toVoteMap } from '@global/functions/profileData'
+import { getToken, useCurrentUser } from '@global/functions/session'
 import { Review } from '@global/functions/interface'
 import Avatar from '@global/components/Avatar'
 
@@ -13,6 +14,7 @@ const MyReviews: React.FC = (): JSX.Element => {
   const user = useCurrentUser()
   const [reviews, setReviews] = React.useState<Review[]>([])
   const [loading, setLoading] = React.useState(true)
+  const [votes, setVotes] = React.useState<Record<number, boolean>>({})
 
   const discordID = user?.discordID
   React.useEffect(() => {
@@ -23,10 +25,12 @@ const MyReviews: React.FC = (): JSX.Element => {
 
     let cancelled = false
     setLoading(true)
-    getReviews({ discordID }).then((res) => {
+    const token = getToken()
+    Promise.all([getReviews({ discordID }), token ? getReviewVotes({ discordID, token }) : null]).then(([res, votesRes]) => {
       if (cancelled) return
       // id 0 is the API's placeholder review
       if (res.success) setReviews(res.reviews.filter((review) => review.id !== 0))
+      setVotes(toVoteMap(votesRes))
       setLoading(false)
     })
     return () => { cancelled = true }
@@ -75,6 +79,7 @@ const MyReviews: React.FC = (): JSX.Element => {
             <ReviewCard
               key={review.id}
               review={review}
+              initialVote={votes[review.id]}
               isProfileOwner
               onRemoved={removeReview}
             />

@@ -201,9 +201,9 @@ export function updateAdminUser({ user, token }: { user: Pick<AdminUser, 'id' | 
   })
 }
 
-export async function getAdminReports({ token, limit = 20, offset = 0 }: { token: string; limit?: number; offset?: number }): Promise<AdminReport[]> {
+export async function getAdminReports({ token, limit = 20, offset = 0 }: { token: string; limit?: number; offset?: number }): Promise<AdminReport[] | null> {
   const reports = await requestData<AdminReport[]>(`/api/reviewdb/admin/reports?limit=${limit}&offset=${offset}`, { headers: adminHeaders(token) })
-  return Array.isArray(reports) ? reports : []
+  return Array.isArray(reports) ? reports : null
 }
 
 export function dismissAdminReports({ reportIDs, token }: { reportIDs: number[]; token: string }): Promise<boolean> {

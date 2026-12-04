@@ -1,60 +1,61 @@
+'use client'
+
 import React from 'react'
+import { useSearchParams } from 'next/navigation'
 import { AiOutlineLoading3Quarters } from 'react-icons/ai'
 import { FaSearch, FaListUl } from 'react-icons/fa'
 
 import ReviewCard from '@global/components/dashboard/ReviewCard'
-import { handleClick } from '@global/components/dashboard/handleClick'
+import { dashboardSearch } from '@global/components/dashboard/dashboardSearch'
 import { Review } from '@global/functions/interface'
+import { isDiscordID } from '@global/functions/profileData'
 import { useCurrentUser } from '@global/functions/session'
-import useInputValueState from '@global/components/dashboard/useInputValueState'
-import { getQueryParameterValue } from '@global/functions/paramUtils'
+import { notify } from '@global/functions/showToast'
 import { UserType } from '@global/functions/constants'
 
 const Dashboard: React.FC = (): JSX.Element => {
   const admin = useCurrentUser()?.type
-  const [isMounted, setIsMounted] = React.useState(false)
+  const searchParams = useSearchParams()
+  const [inputValue, setInputValue] = React.useState(() => searchParams.get('query') ?? '')
   const [loading, setLoading] = React.useState(false)
   const [reviews, setReviews] = React.useState<Review[]>([])
-  const { inputValue, handleChange } = useInputValueState(isMounted)
+  const [votes, setVotes] = React.useState<Record<number, boolean>>({})
 
-  React.useEffect(() => {
-    setIsMounted(true)
-  }, [])
-
-  React.useEffect(() => {
-    if (!isMounted) return
-
-    const query = getQueryParameterValue({ param: 'query' })
-    if (query) {
-      handleClick({
-        inputValue: query,
-        setReviews,
-        setLoading
-      })
+  const search = async (value: string): Promise<void> => {
+    const query = value.trim()
+    if (!query) {
+      notify({ message: 'Please enter a valid Discord ID or search query', type: 'error' })
+      return
     }
-  }, [isMounted])
+
+    setLoading(true)
+    window.history.replaceState(null, '', `?query=${encodeURIComponent(query)}`)
+    try {
+      const results = await dashboardSearch(query)
+      if (!results) return
+      setVotes(results.votes)
+      setReviews(results.reviews)
+      if (results.reviews.length === 0) notify({ message: `No reviews found for this ${isDiscordID(query) ? 'user' : 'search'}`, type: 'error' })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  // Run the search from a shared ?query= link once on load
+  const initialSearchDone = React.useRef(false)
+  React.useEffect(() => {
+    if (initialSearchDone.current) return
+    initialSearchDone.current = true
+    if (inputValue.trim()) void search(inputValue)
+  })
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
-    if (event.key === 'Enter') {
-      handleClick({
-        setReviews,
-        setLoading,
-        inputValue,
-      })
-    }
+    if (event.key === 'Enter') void search(inputValue)
   }
 
   const removeReview = React.useCallback((reviewID: number): void => {
     setReviews((prev) => prev.filter((review) => review.id !== reviewID))
   }, [])
-
-  const handleClickWrapper = (): void => {
-    handleClick({
-      inputValue,
-      setReviews,
-      setLoading,
-    })
-  }
 
   return (
     <div className='flex flex-col flex-1 min-h-0 w-full'>
@@ -82,14 +83,16 @@ const Dashboard: React.FC = (): JSX.Element => {
           <input 
             type='text' 
             className='w-full pl-10 pr-4 py-2.5 bg-[#1e1f22] text-[#dbdee1] placeholder-[#80848e] rounded-lg border border-slate-800/60 focus:border-[#5865F2] outline-none focus:ring-2 focus:ring-[#5865F2]/45 transition-all gg-normal text-sm' 
-            onChange={handleChange} 
+            value={inputValue}
+            onChange={(event) => setInputValue(event.target.value)}
+            aria-label='Search reviews'
             onKeyDown={handleKeyDown} 
             placeholder={admin === UserType.Admin ? 'Enter Discord ID or review comment query...' : 'Enter Discord ID...'} 
           />
         </div>
         <button 
           className='flex justify-center items-center gap-2 px-6 py-2.5 bg-[#5865F2] hover:bg-[#4752C4] active:bg-[#3c45a5] disabled:bg-slate-700 text-white text-sm font-semibold rounded-lg shadow transition-colors cursor-pointer gg-semibold flex-shrink-0 min-h-[42px]' 
-          onClick={handleClickWrapper} 
+          onClick={() => { void search(inputValue) }}
           disabled={loading}
         >
           {loading ? (
@@ -125,7 +128,7 @@ const Dashboard: React.FC = (): JSX.Element => {
             <div className='flex-1 min-h-0 flex flex-col bg-surface-3 border border-white/5 rounded-xl overflow-hidden'>
               <div className='flex-1 overflow-y-auto px-1.5 sm:px-2 pt-4 pb-2 flex flex-col gap-0.5 scrollbarStyle'>
                 {reviews.map((review) => (
-                  <ReviewCard key={review.id} review={review} onRemoved={removeReview} />
+                  <ReviewCard key={review.id} review={review} initialVote={votes[review.id]} onRemoved={removeReview} />
                 ))}
               </div>
             </div>

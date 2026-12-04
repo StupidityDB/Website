@@ -3,6 +3,7 @@
 export const runtime = 'edge'
 
 import React from 'react'
+import { useConfirm } from '@global/components/ConfirmProvider'
 import { useParams } from 'next/navigation'
 import { FaBan, FaCheck, FaTrash } from 'react-icons/fa'
 import { AdminUser, deleteReview, getAdminUser, getAdminUserReviews, updateAdminUser } from '@global/functions/RDBAPI'
@@ -15,6 +16,7 @@ import Avatar from '@global/components/Avatar'
 const UserModerationPage = (): JSX.Element => {
   const { id } = useParams<{ id: string }>()
   const token = useToken() || ''
+  const confirm = useConfirm()
   const [user, setUser] = React.useState<AdminUser | null>(null)
   const [reviews, setReviews] = React.useState<Review[]>([])
   const [reviewCount, setReviewCount] = React.useState(0)
@@ -33,11 +35,18 @@ const UserModerationPage = (): JSX.Element => {
 
   const setBanState = async (banned: boolean): Promise<void> => {
     if (!user) return
+    const confirmed = await confirm({
+      title: banned ? 'Ban user' : 'Unban user',
+      message: `${banned ? 'Ban' : 'Unban'} ${user.username}?`,
+      confirmText: banned ? 'Ban' : 'Unban',
+    })
+    if (!confirmed) return
     const success = await updateAdminUser({ user: { id: user.id, type: banned ? UserType.Banned : UserType.User }, token })
     if (success) setUser({ ...user, type: banned ? UserType.Banned : UserType.User })
     else notify({ message: 'Unable to update user.', type: 'error' })
   }
   const removeReview = async (review: Review): Promise<void> => {
+    if (!await confirm({ title: 'Delete review', message: 'Delete this review? This cannot be undone.', confirmText: 'Delete' })) return
     const result = await deleteReview({ reviewID: review.id, discordID: review.sender.discordID, token })
     if (result?.success) { setReviews(current => current.filter(item => item.id !== review.id)); setReviewCount(current => current - 1) }
     else notify({ message: result?.message || 'Unable to remove review.', type: 'error' })

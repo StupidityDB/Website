@@ -1,18 +1,9 @@
 import { ToastPosition } from 'react-toastify'
 
 /* metrics */
-export interface RdbMetrics {
-  currentReviewCount: number
-  currentUsersCount: number
-  currentRequestsCount: number
-  targetReviewCount: number
-  targetUsersCount: number
-  targetRequestsCount: number
-}
 export interface MetricsObject {
-  totalReviews: string;
-  totalUsers: string;
-  totalRequests: string;
+  totalReviews: number
+  totalUsers: number
 }
 export interface MetricsDisplayProps {
   reviewCount: number
@@ -91,12 +82,6 @@ export type DeleteReview = ApiResult
 
 /* reporting reviews */
 export type ReportReview = ApiResult
-
-/* dashboard input value props */
-export interface InputValueState {
-  inputValue: string
-  handleChange?: (event: React.ChangeEvent<HTMLInputElement>) => void // eslint-disable-line no-unused-vars
-}
 
 /* toggle props */
 export interface ToggleProps {

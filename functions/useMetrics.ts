@@ -1,18 +1,12 @@
 import React from 'react'
-import { RdbMetrics, MetricsObject } from '@global/functions/interface'
+import { MetricsObject } from '@global/functions/interface'
 
 const ANIMATION_MS = 1500
 const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3)
 
-export function useMetrics(): RdbMetrics {
-  const [rdbMetrics, setRdbMetrics] = React.useState<RdbMetrics>({
-    currentReviewCount: 0,
-    currentUsersCount: 0,
-    currentRequestsCount: 0,
-    targetReviewCount: 0,
-    targetUsersCount: 0,
-    targetRequestsCount: 0,
-  })
+// Site totals, counting up from 0 once loaded
+export function useMetrics(): { reviews: number; users: number } {
+  const [counts, setCounts] = React.useState({ reviews: 0, users: 0 })
 
   React.useEffect(() => {
     let frame = 0
@@ -22,23 +16,11 @@ export function useMetrics(): RdbMetrics {
       try {
         const res = await fetch('/api/metrics')
         if (!res.ok) return
-        const data: MetricsObject = await res.json()
+        const { totalReviews, totalUsers }: MetricsObject = await res.json()
         if (cancelled) return
 
-        const targets = {
-          targetReviewCount: parseInt(data.totalReviews, 10) || 0,
-          targetUsersCount: parseInt(data.totalUsers, 10) || 0,
-          targetRequestsCount: parseInt(data.totalRequests, 10) || 0,
-        }
-        const final: RdbMetrics = {
-          ...targets,
-          currentReviewCount: targets.targetReviewCount,
-          currentUsersCount: targets.targetUsersCount,
-          currentRequestsCount: targets.targetRequestsCount,
-        }
-
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          setRdbMetrics(final)
+          setCounts({ reviews: totalReviews, users: totalUsers })
           return
         }
 
@@ -46,12 +28,7 @@ export function useMetrics(): RdbMetrics {
         const step = (now: number): void => {
           const progress = Math.min((now - start) / ANIMATION_MS, 1)
           const eased = easeOutCubic(progress)
-          setRdbMetrics({
-            ...targets,
-            currentReviewCount: Math.round(targets.targetReviewCount * eased),
-            currentUsersCount: Math.round(targets.targetUsersCount * eased),
-            currentRequestsCount: Math.round(targets.targetRequestsCount * eased),
-          })
+          setCounts({ reviews: Math.round(totalReviews * eased), users: Math.round(totalUsers * eased) })
           if (progress < 1) frame = requestAnimationFrame(step)
         }
         frame = requestAnimationFrame(step)
@@ -67,5 +44,5 @@ export function useMetrics(): RdbMetrics {
     }
   }, [])
 
-  return rdbMetrics
+  return counts
 }

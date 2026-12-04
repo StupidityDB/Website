@@ -7,12 +7,12 @@ import MetricsDisplay from '@global/components/home/MetricsDisplay'
 import React from 'react'
 
 const Homepage: React.FC = (): JSX.Element => {
-  const rdbMetrics = useMetrics()
+  const metrics = useMetrics()
 
   return (
     <div className='flex-1 flex flex-col items-center justify-center gap-10 sm:gap-14 py-8'>
       <Introduction />
-      <MetricsDisplay reviewCount={rdbMetrics.currentReviewCount} userCount={rdbMetrics.currentUsersCount} />
+      <MetricsDisplay reviewCount={metrics.reviews} userCount={metrics.users} />
     </div>
   )
 }

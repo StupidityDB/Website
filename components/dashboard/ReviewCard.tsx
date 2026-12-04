@@ -11,12 +11,14 @@ import { useReviewActions } from '@global/functions/useReviewActions'
 
 interface ReviewCardProps {
   review: Review
+  // The viewer's existing vote, when known
+  initialVote?: boolean
   // On /dashboard/me owners can delete any review
   isProfileOwner?: boolean
   onRemoved?: (_reviewID: number) => void
 }
 
-const ReviewCard: React.FC<ReviewCardProps> = ({ review, isProfileOwner = false, onRemoved }): JSX.Element => {
+const ReviewCard: React.FC<ReviewCardProps> = ({ review, initialVote, isProfileOwner = false, onRemoved }): JSX.Element => {
   const { isOpen, content, openDialog, closeDialog } = useDialog()
   const { vote, report, remove, pending } = useReviewActions()
   const currentUser = useCurrentUser()
@@ -25,8 +27,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, isProfileOwner = false,
     isProfileOwner,
   })
 
-  // Only tracks votes made on this page
-  const [userVote, setUserVote] = React.useState<boolean | undefined>(undefined)
+  const [userVote, setUserVote] = React.useState<boolean | undefined>(initialVote)
   const [score, setScore] = React.useState(review.score || 0)
 
   const handleVote = async (isUpvote: boolean): Promise<void> => {
