@@ -5,6 +5,7 @@ import { useConfirm } from '@global/components/ConfirmProvider'
 import { AdminFilters, getAdminFilters, updateAdminFilter } from '@global/functions/RDBAPI'
 import { useToken } from '@global/functions/session'
 import { notify } from '@global/functions/showToast'
+import { useBusy } from '@global/functions/useBusy'
 
 type FilterType = 'profane' | 'lightProfane' | 'ban'
 const groups: { type: FilterType; title: string; key: keyof AdminFilters }[] = [
@@ -18,26 +19,41 @@ const FiltersPage = (): JSX.Element => {
   const confirm = useConfirm()
   const [filters, setFilters] = React.useState<AdminFilters | null>(null)
   const [words, setWords] = React.useState<Record<FilterType, string>>({ profane: '', lightProfane: '', ban: '' })
-  const load = (): void => {
-    getAdminFilters({ token }).then(setFilters)
-  }
+  const [busy, run] = useBusy()
   React.useEffect(() => {
-    if (token) load()
+    if (token) getAdminFilters({ token }).then(setFilters)
   }, [token])
-  const add = async (type: FilterType): Promise<void> => {
+
+  // Mirrors the API, which doesn't dedupe and removes only the first match
+  const updateList = (key: keyof AdminFilters, change: (_list: string[]) => string[]): void => {
+    setFilters((current) => current && { ...current, [key]: change(current[key] || []) })
+  }
+
+  const add = async (type: FilterType, key: keyof AdminFilters): Promise<void> => {
     const word = words[type].trim()
     if (!word) return
-    if (await updateAdminFilter({ word, type, token })) {
-      setWords({ ...words, [type]: '' })
-      load()
-    } else notify({ message: 'Unable to add word.', type: 'error' })
-  }
-  const remove = async (word: string, type: FilterType): Promise<void> => {
-    if (!(await confirm({ title: 'Remove word', message: `Remove "${word}" from this list?`, confirmText: 'Remove' })))
+    if (filters?.[key]?.some((existing) => existing.toLowerCase() === word.toLowerCase())) {
+      notify({ message: `"${word}" is already on this list.`, type: 'error' })
       return
-    if (await updateAdminFilter({ word, type, remove: true, token })) load()
-    else notify({ message: 'Unable to remove word.', type: 'error' })
+    }
+    await run(async () => {
+      if (await updateAdminFilter({ word, type, token })) {
+        setWords((current) => ({ ...current, [type]: '' }))
+        updateList(key, (list) => [...list, word])
+      } else notify({ message: 'Unable to add word.', type: 'error' })
+    })
   }
+  const remove = (word: string, type: FilterType, key: keyof AdminFilters): Promise<void> =>
+    run(async () => {
+      const message = `Remove "${word}" from this list?`
+      if (!(await confirm({ title: 'Remove word', message, confirmText: 'Remove' }))) return
+      if (await updateAdminFilter({ word, type, remove: true, token })) {
+        updateList(key, (list) => {
+          const index = list.indexOf(word)
+          return index === -1 ? list : [...list.slice(0, index), ...list.slice(index + 1)]
+        })
+      } else notify({ message: 'Unable to remove word.', type: 'error' })
+    })
   return (
     <>
       <h1 className='text-2xl font-bold text-white mb-5'>Word filters</h1>
@@ -49,28 +65,33 @@ const FiltersPage = (): JSX.Element => {
               <input
                 value={words[group.type]}
                 onChange={(event) => setWords({ ...words, [group.type]: event.target.value })}
-                onKeyDown={(event) => event.key === 'Enter' && add(group.type)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') void add(group.type, group.key)
+                }}
                 placeholder='Add word'
+                aria-label={`Add to ${group.title.toLowerCase()}`}
                 className='min-w-0 flex-1 bg-surface-3 border border-white/10 rounded px-2 py-2 text-sm text-slate-100'
               />
               <button
+                disabled={busy}
                 onClick={() => {
-                  void add(group.type)
+                  void add(group.type, group.key)
                 }}
-                className='button text-sm'
+                className='button text-sm disabled:opacity-50'
               >
                 Add
               </button>
             </div>
             <div className='flex flex-wrap gap-2'>
-              {filters?.[group.key]?.map((word) => (
+              {filters?.[group.key]?.map((word, index) => (
                 <button
-                  key={word}
+                  key={`${word}-${index}`}
+                  disabled={busy}
                   onClick={() => {
-                    void remove(word, group.type)
+                    void remove(word, group.type, group.key)
                   }}
                   title='Remove word'
-                  className='max-w-full break-all px-2 py-1 text-xs rounded bg-white/5 text-slate-300 hover:bg-red-500/20 hover:text-red-300'
+                  className='max-w-full break-all px-2 py-1 text-xs rounded bg-white/5 text-slate-300 hover:bg-red-500/20 hover:text-red-300 disabled:opacity-50'
                 >
                   {word} ×
                 </button>

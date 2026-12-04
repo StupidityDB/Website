@@ -8,6 +8,7 @@ import { AdminReport, banAdminUser, deleteReview, dismissAdminReports, getAdminR
 import { useToken } from '@global/functions/session'
 import { notify } from '@global/functions/showToast'
 import Avatar from '@global/components/Avatar'
+import { useBusy } from '@global/functions/useBusy'
 
 const PAGE_SIZE = 20
 const CONCURRENCY = 4
@@ -34,48 +35,56 @@ const ReportsPage = (): JSX.Element => {
   const [hasMore, setHasMore] = React.useState(false)
   const [page, setPage] = React.useState(0)
   const [loading, setLoading] = React.useState(true)
-  const [busy, setBusy] = React.useState(false)
+  const [busy, run] = useBusy()
   const [banDays, setBanDays] = React.useState<Record<number, BanDays>>({})
   const [bulkBanDays, setBulkBanDays] = React.useState<BanDays>(1)
   const [selected, setSelected] = React.useState<number[]>([])
 
-  // One extra row tells us whether a next page exists
-  const load = React.useCallback(async (): Promise<void> => {
-    if (!token) {
+  const requestID = React.useRef(0)
+
+  // One extra row tells us whether a next page exists. A quiet load keeps the current list on screen.
+  const load = React.useCallback(
+    async (quiet = false): Promise<void> => {
+      if (!token) {
+        setLoading(false)
+        return
+      }
+      const request = ++requestID.current
+      if (!quiet) setLoading(true)
+      const next = await getAdminReports({ token, limit: PAGE_SIZE + 1, offset: page * PAGE_SIZE })
+      if (request !== requestID.current) return
+      if (!next) {
+        notify({ message: 'Unable to load reports.', type: 'error' })
+        setLoading(false)
+        return
+      }
+      if (next.length === 0 && page > 0) {
+        setPage(page - 1)
+        return
+      }
+      const shown = next.slice(0, PAGE_SIZE)
+      setReports(shown)
+      setHasMore(next.length > PAGE_SIZE)
+      setSelected((current) => (quiet ? current.filter((id) => shown.some((report) => report.id === id)) : []))
       setLoading(false)
-      return
-    }
-    setLoading(true)
-    const next = await getAdminReports({ token, limit: PAGE_SIZE + 1, offset: page * PAGE_SIZE })
-    if (!next) {
-      notify({ message: 'Unable to load reports.', type: 'error' })
-      setLoading(false)
-      return
-    }
-    if (next.length === 0 && page > 0) {
-      setPage(page - 1)
-      return
-    }
-    setReports(next.slice(0, PAGE_SIZE))
-    setHasMore(next.length > PAGE_SIZE)
-    setSelected([])
-    setLoading(false)
-  }, [page, token])
+    },
+    [page, token],
+  )
 
   React.useEffect(() => {
     void load()
   }, [load])
 
-  // One action at a time, reloading before the lock lifts so offsets and selection stay correct
-  const act = async (action: () => Promise<boolean>): Promise<void> => {
-    if (busy) return
-    setBusy(true)
-    try {
-      if (await action()) await load()
-    } finally {
-      setBusy(false)
-    }
+  const drop = (reportIDs: number[]): void => {
+    setReports((current) => current.filter((report) => !reportIDs.includes(report.id)))
+    setSelected((current) => current.filter((id) => !reportIDs.includes(id)))
   }
+
+  // One action at a time, refetching before the lock lifts so offsets stay correct
+  const act = (action: () => Promise<boolean>): Promise<void> =>
+    run(async () => {
+      if (await action()) await load(true)
+    })
   const locked = busy || loading
 
   const deleteOne = async (report: AdminReport, ban?: BanDays): Promise<DeleteOutcome> => {
@@ -119,6 +128,7 @@ const ReportsPage = (): JSX.Element => {
         return outcome.banned
       }
       await dismissAdminReports({ reportIDs: [report.id], token })
+      drop([report.id])
       notify({ message: ban ? 'Review removed and author banned.' : 'Review removed.', type: 'success' })
       return true
     })
@@ -129,6 +139,7 @@ const ReportsPage = (): JSX.Element => {
         notify({ message: 'Unable to dismiss reports.', type: 'error' })
         return false
       }
+      drop(reportIDs)
       notify({
         message: reportIDs.length === 1 ? 'Report dismissed.' : `${reportIDs.length} reports dismissed.`,
         type: 'success',
@@ -152,7 +163,11 @@ const ReportsPage = (): JSX.Element => {
       const completed = await runLimited(targets, (report) =>
         deleteOne(report, action === 'deleteAndBan' ? bulkBanDays : undefined).then((outcome) => outcome.ok),
       )
-      if (completed.length > 0) await dismissAdminReports({ reportIDs: completed.map((report) => report.id), token })
+      if (completed.length > 0) {
+        const completedIDs = completed.map((report) => report.id)
+        await dismissAdminReports({ reportIDs: completedIDs, token })
+        drop(completedIDs)
+      }
       const failed = targets.length - completed.length
       notify(
         failed > 0

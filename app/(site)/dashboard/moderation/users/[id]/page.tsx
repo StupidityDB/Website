@@ -12,6 +12,7 @@ import { useToken } from '@global/functions/session'
 import { notify } from '@global/functions/showToast'
 import { UserType } from '@global/functions/constants'
 import Avatar from '@global/components/Avatar'
+import { useBusy } from '@global/functions/useBusy'
 
 const UserModerationPage = (): JSX.Element => {
   const { id } = useParams<{ id: string }>()
@@ -20,6 +21,7 @@ const UserModerationPage = (): JSX.Element => {
   const [user, setUser] = React.useState<AdminUser | null>(null)
   const [reviews, setReviews] = React.useState<Review[]>([])
   const [reviewCount, setReviewCount] = React.useState(0)
+  const [busy, run] = useBusy()
 
   React.useEffect(() => {
     if (!token) return
@@ -33,36 +35,36 @@ const UserModerationPage = (): JSX.Element => {
     })
   }, [id, token])
 
-  const setBanState = async (banned: boolean): Promise<void> => {
-    if (!user) return
-    const confirmed = await confirm({
-      title: banned ? 'Ban user' : 'Unban user',
-      message: `${banned ? 'Ban' : 'Unban'} ${user.username}?`,
-      confirmText: banned ? 'Ban' : 'Unban',
+  const setBanState = (banned: boolean): Promise<void> =>
+    run(async () => {
+      if (!user) return
+      const confirmed = await confirm({
+        title: banned ? 'Ban user' : 'Unban user',
+        message: `${banned ? 'Ban' : 'Unban'} ${user.username}?`,
+        confirmText: banned ? 'Ban' : 'Unban',
+      })
+      if (!confirmed) return
+      const success = await updateAdminUser({
+        user: { id: user.id, type: banned ? UserType.Banned : UserType.User },
+        token,
+      })
+      if (success) setUser({ ...user, type: banned ? UserType.Banned : UserType.User })
+      else notify({ message: 'Unable to update user.', type: 'error' })
     })
-    if (!confirmed) return
-    const success = await updateAdminUser({
-      user: { id: user.id, type: banned ? UserType.Banned : UserType.User },
-      token,
-    })
-    if (success) setUser({ ...user, type: banned ? UserType.Banned : UserType.User })
-    else notify({ message: 'Unable to update user.', type: 'error' })
-  }
-  const removeReview = async (review: Review): Promise<void> => {
-    if (
-      !(await confirm({
+  const removeReview = (review: Review): Promise<void> =>
+    run(async () => {
+      const confirmed = await confirm({
         title: 'Delete review',
         message: 'Delete this review? This cannot be undone.',
         confirmText: 'Delete',
-      }))
-    )
-      return
-    const result = await deleteReview({ reviewID: review.id, discordID: review.sender.discordID, token })
-    if (result?.success) {
-      setReviews((current) => current.filter((item) => item.id !== review.id))
-      setReviewCount((current) => current - 1)
-    } else notify({ message: result?.message || 'Unable to remove review.', type: 'error' })
-  }
+      })
+      if (!confirmed) return
+      const result = await deleteReview({ reviewID: review.id, discordID: review.sender.discordID, token })
+      if (result?.success) {
+        setReviews((current) => current.filter((item) => item.id !== review.id))
+        setReviewCount((current) => current - 1)
+      } else notify({ message: result?.message || 'Unable to remove review.', type: 'error' })
+    })
 
   return (
     <>
@@ -83,7 +85,8 @@ const UserModerationPage = (): JSX.Element => {
                 onClick={() => {
                   void setBanState(false)
                 }}
-                className='button-success w-full sm:w-auto'
+                disabled={busy}
+                className='button-success w-full sm:w-auto disabled:opacity-50'
               >
                 <FaCheck />
                 Unban
@@ -93,7 +96,8 @@ const UserModerationPage = (): JSX.Element => {
                 onClick={() => {
                   void setBanState(true)
                 }}
-                className='button-danger w-full sm:w-auto'
+                disabled={busy}
+                className='button-danger w-full sm:w-auto disabled:opacity-50'
               >
                 <FaBan />
                 Ban
@@ -119,7 +123,8 @@ const UserModerationPage = (): JSX.Element => {
                     onClick={() => {
                       void removeReview(review)
                     }}
-                    className='p-2 text-red-400 hover:bg-red-500/10 rounded self-start flex-shrink-0'
+                    disabled={busy}
+                    className='p-2 text-red-400 hover:bg-red-500/10 rounded self-start flex-shrink-0 disabled:opacity-50'
                     aria-label='Delete review'
                   >
                     <FaTrash />
