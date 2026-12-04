@@ -146,7 +146,7 @@ export function getReviewVotes({
 
 // Throw so an outage fails the build instead of prerendering an empty list
 export async function getLeaderboard(): Promise<LeaderboardUser[]> {
-  const leaderboard = await requestData<LeaderboardUser[]>('/api/reviewdb/leaderboard')
+  const leaderboard = await requestData<LeaderboardUser[]>('/api/reviewdb/leaderboard', { next: { revalidate: 300 } })
   if (!Array.isArray(leaderboard)) throw new Error('Failed to fetch the ReviewDB leaderboard')
   return leaderboard
 }
