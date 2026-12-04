@@ -26,7 +26,8 @@ module.exports = {
         muted: '#80848e',
       },
       fontFamily: {
-        sans: ['gg sans', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-gg-sans)', 'system-ui', 'sans-serif'],
+        'sans-italic': ['var(--font-gg-sans-italic)', 'var(--font-gg-sans)', 'system-ui', 'sans-serif'],
       },
       keyframes: {
         'dialog-in': {

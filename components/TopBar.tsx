@@ -187,7 +187,9 @@ const TopBar: React.FC = (): JSX.Element => {
             </div>
           ) : (
             <div className='flex items-center gap-3 select-none'>
-              <span className='hidden lg:block text-slate-500 text-xs font-normal italic'>No brain wrinkles?</span>
+              <span className='hidden lg:block text-slate-500 text-xs font-normal italic font-sans-italic'>
+                No brain wrinkles?
+              </span>
               <DiscordLoginButton label='Login' className='text-sm' />
             </div>
           )}

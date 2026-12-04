@@ -2,47 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* gg sans — one family, real weights, so bold/italic combine correctly */
-@font-face {
-  font-family: 'gg sans';
-  src: url('/fonts/ggsans-Normal.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'gg sans';
-  src: url('/fonts/ggsans-NormalItalic.woff2') format('woff2');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'gg sans';
-  src: url('/fonts/ggsans-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'gg sans';
-  src: url('/fonts/ggsans-Semibold.woff2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'gg sans';
-  src: url('/fonts/ggsans-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 @layer base {
   html {
     @apply bg-surface-1 text-slate-100;
