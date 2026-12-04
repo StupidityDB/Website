@@ -32,7 +32,7 @@ export default async function WidgetPage({ params, searchParams }: WidgetPagePro
 
   return (
     <div
-      className='flex flex-col h-full w-full bg-surface-3 select-none text-slate-100 p-0 m-0 border-none'
+      className='flex flex-col h-full w-full bg-surface-3 text-slate-100 p-0 m-0 border-none'
       style={scale !== 1 ? { zoom: scale } : undefined}
     >
       {/* Widget Header Bar */}
@@ -49,7 +49,7 @@ export default async function WidgetPage({ params, searchParams }: WidgetPagePro
       {/* Message Thread */}
       <div className='flex-1 overflow-y-auto px-1 py-3 flex flex-col gap-1.5 scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent'>
         {reviews.length === 0 ? (
-          <div className='flex flex-col items-center justify-center h-full text-center p-6 text-slate-400 select-none'>
+          <div className='flex flex-col items-center justify-center h-full text-center p-6 text-slate-400'>
             <FaComments size={28} className='text-slate-400 mb-2' />
             <h4 className='text-white text-xs font-semibold'>No reviews yet</h4>
             <p className='text-[10px] mt-1 leading-normal max-w-[180px] font-normal'>
