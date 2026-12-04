@@ -12,10 +12,10 @@ const Introduction: React.FC = (): JSX.Element => (
     </p>
 
     <div className='flex sm:flex-row flex-col w-full sm:w-auto justify-center gap-3 mt-1'>
-      <Link className='button !px-6 !py-2.5' href='/download'>
+      <Link className='button px-6 py-2.5' href='/download'>
         Download ReviewDB
       </Link>
-      <Link className='button-secondary !px-6 !py-2.5' href='/dashboard'>
+      <Link className='button-secondary px-6 py-2.5' href='/dashboard'>
         Open Dashboard
       </Link>
     </div>

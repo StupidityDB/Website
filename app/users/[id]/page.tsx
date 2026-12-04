@@ -4,9 +4,7 @@ export const runtime = 'edge'
 
 import React from 'react'
 import { useParams } from 'next/navigation'
-import { ToastContainer } from 'react-toastify'
 import { FaDiscord, FaPaperPlane, FaCode, FaCheck, FaExclamationTriangle } from 'react-icons/fa'
-import 'react-toastify/dist/ReactToastify.css'
 
 import { getToken, useCurrentUser, useToken } from '@global/functions/session'
 import { getReviews, getUserInfoByID, addReview, getReviewVotes } from '@global/functions/RDBAPI'
@@ -15,9 +13,10 @@ import { Review, UserProfile } from '@global/functions/interface'
 import { notify } from '@global/functions/showToast'
 import DiscordMessage from '@global/components/DiscordMessage'
 import LoadingSkeleton from '@global/app/LoadingSkeleton'
-import { DEFAULT_AVATAR, DISCORD_LOGIN_URL, SITE_URL, UserType } from '@global/functions/constants'
+import { DEFAULT_AVATAR, SITE_URL, UserType } from '@global/functions/constants'
 import Avatar from '@global/components/Avatar'
 import BadgeList from '@global/components/BadgeList'
+import DiscordLoginButton from '@global/components/DiscordLoginButton'
 
 const ProfilePage: React.FC = () => {
   const params = useParams()
@@ -369,20 +368,13 @@ const ProfilePage: React.FC = () => {
                 <span className='text-slate-300 font-bold gg-bold text-[15px]'>Want to leave a review for this user?</span>
                 <span className='text-slate-400 text-xs gg-normal mt-0.5'>Log in securely with your Discord account to get started.</span>
               </div>
-              <a
-                href={DISCORD_LOGIN_URL}
-                className='flex items-center gap-2 bg-[#5865F2] hover:bg-[#4752C4] text-white py-2 px-4 rounded-lg text-sm font-bold shadow transition duration-150 transform hover:scale-[1.02]'
-              >
-                <FaDiscord />
-                <span>Login with Discord</span>
-              </a>
+              <DiscordLoginButton className='text-sm shadow flex-shrink-0' />
             </div>
           )}
         </div>
 
       </div>
 
-      <ToastContainer />
     </div>
   )
 }

@@ -50,7 +50,7 @@ const ReviewDialogContent: React.FC<ReviewDialogContentProps> = ({ review, canRe
       {/* Actions */}
       <div className='flex flex-col-reverse sm:flex-row justify-end gap-2.5'>
         <button type='button' onClick={onClose} className='button-secondary text-sm'>Close</button>
-        {canReport && <button type='button' className='button !bg-orange-600 hover:!bg-orange-700 text-sm' onClick={onReport}>Report</button>}
+        {canReport && <button type='button' className='button-warning text-sm' onClick={onReport}>Report</button>}
         {canDelete && <button type='button' className='button-danger text-sm' onClick={onDelete}>Delete</button>}
       </div>
     </div>

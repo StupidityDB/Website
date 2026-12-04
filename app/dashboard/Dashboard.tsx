@@ -1,7 +1,5 @@
 import React from 'react'
 import { AiOutlineLoading3Quarters } from 'react-icons/ai'
-import { ToastContainer } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css'
 import { FaSearch, FaListUl } from 'react-icons/fa'
 
 import ReviewCard from '@global/app/dashboard/ReviewCard'
@@ -135,7 +133,6 @@ const Dashboard: React.FC = (): JSX.Element => {
         )}
       </div>
 
-      <ToastContainer />
     </div>
   )
 }

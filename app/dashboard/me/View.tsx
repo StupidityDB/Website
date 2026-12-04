@@ -2,8 +2,6 @@ import Link from 'next/link'
 import React from 'react'
 import { FaExternalLinkAlt } from 'react-icons/fa'
 import { AiOutlineLoading3Quarters } from 'react-icons/ai'
-import { ToastContainer } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css'
 
 import ReviewCard from '@global/app/dashboard/ReviewCard'
 import { getReviews } from '@global/functions/RDBAPI'
@@ -84,7 +82,6 @@ const View: React.FC = (): JSX.Element => {
         </div>
       )}
 
-      <ToastContainer />
     </div>
   )
 }

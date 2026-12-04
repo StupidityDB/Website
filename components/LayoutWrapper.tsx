@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation'
 import TopBar from '@global/components/TopBar'
 import BottomBar from '@global/components/BottomBar'
 import { ConfirmProvider } from '@global/components/ConfirmProvider'
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 
 export default function LayoutWrapper({ children }: { children: React.ReactNode }): JSX.Element {
   const pathname = usePathname()
@@ -31,6 +33,8 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
 
         <BottomBar />
       </div>
+
+      <ToastContainer />
     </ConfirmProvider>
   )
 }

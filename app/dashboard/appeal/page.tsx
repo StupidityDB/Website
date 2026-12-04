@@ -7,7 +7,6 @@ import { submitRDBAppeal } from '@global/functions/RDBAPI'
 import { useCurrentUser, useToken } from '@global/functions/session'
 import { notify } from '@global/functions/showToast'
 import React from 'react'
-import { ToastContainer } from 'react-toastify'
 import { UserType } from '@global/functions/constants'
 
 const Home = (): JSX.Element => {
@@ -82,7 +81,6 @@ const Home = (): JSX.Element => {
           </button>
         </div>
 
-        <ToastContainer />
       </div>
     </>
   )

@@ -4,14 +4,15 @@ import { getRdbUser } from '@global/functions/RDBAPI'
 import { clearSession, refreshSession, useCurrentUser, useToken } from '@global/functions/session'
 import { IoSettingsOutline } from 'react-icons/io5'
 import { HiMenu, HiX } from 'react-icons/hi'
-import { FaDiscord, FaUser, FaGavel, FaSignOutAlt } from 'react-icons/fa'
+import { FaUser, FaGavel, FaSignOutAlt } from 'react-icons/fa'
 
 import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 import { usePathname } from 'next/navigation'
-import { DISCORD_LOGIN_URL, UserType } from '@global/functions/constants'
+import { UserType } from '@global/functions/constants'
 import Avatar from '@global/components/Avatar'
+import DiscordLoginButton from '@global/components/DiscordLoginButton'
 
 const navLinks = [
   { href: '/dashboard', label: 'Dashboard' },
@@ -164,10 +165,7 @@ const TopBar: React.FC = (): JSX.Element => {
               <span className='hidden lg:block text-slate-500 text-xs gg-normal italic'>
                 No brain wrinkles?
               </span>
-              <a href={DISCORD_LOGIN_URL} className='button !py-2 text-sm'>
-                <FaDiscord size={16} />
-                <span>Login</span>
-              </a>
+              <DiscordLoginButton label='Login' className='text-sm' />
             </div>
           )}
 
@@ -187,17 +185,17 @@ const TopBar: React.FC = (): JSX.Element => {
       {mobileMenuOpen && (
         <nav className='md:hidden border-t border-white/5 px-4 py-3 flex flex-col gap-1 bg-surface-1/95 backdrop-blur-md animate-fade-in'>
           {navLinks.map(({ href, label }) => (
-            <Link key={href} href={href} className={`navLink !py-2.5 ${isActive(href) ? 'navLinkActive' : ''}`}>
+            <Link key={href} href={href} className={`navLink py-2.5 ${isActive(href) ? 'navLinkActive' : ''}`}>
               {label}
             </Link>
           ))}
           {user && (
             <>
               <div className='h-px bg-white/5 my-1' />
-              <Link href='/dashboard/me' className='navLink !py-2.5'>My Profile</Link>
-              <Link href='/dashboard/settings' className='navLink !py-2.5'>Settings</Link>
-              <Link href='/dashboard/appeal' className='navLink !py-2.5'>Appeal Ban</Link>
-              {canModerate && <Link href='/dashboard/moderation' className='navLink !py-2.5'>Moderation</Link>}
+              <Link href='/dashboard/me' className='navLink py-2.5'>My Profile</Link>
+              <Link href='/dashboard/settings' className='navLink py-2.5'>Settings</Link>
+              <Link href='/dashboard/appeal' className='navLink py-2.5'>Appeal Ban</Link>
+              {canModerate && <Link href='/dashboard/moderation' className='navLink py-2.5'>Moderation</Link>}
             </>
           )}
         </nav>

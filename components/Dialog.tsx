@@ -63,7 +63,7 @@ export const Dialog: React.FC<DialogProps> = ({ content, isOpen, onClose }) => {
         role='dialog'
         aria-modal='true'
         tabIndex={-1}
-        className='card !rounded-2xl p-5 sm:p-6 text-slate-100 w-full max-w-lg max-h-[85dvh] overflow-y-auto scrollbarStyle animate-dialog-in outline-none'
+        className='card rounded-2xl p-5 sm:p-6 text-slate-100 w-full max-w-lg max-h-[85dvh] overflow-y-auto scrollbarStyle animate-dialog-in outline-none'
       >
         {content}
       </div>

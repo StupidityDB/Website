@@ -1,8 +1,7 @@
 'use client'
 
 import React from 'react'
-import { FaDiscord } from 'react-icons/fa'
-import { DISCORD_LOGIN_URL } from '@global/functions/constants'
+import DiscordLoginButton from '@global/components/DiscordLoginButton'
 
 const LoginFields: React.FC = (): JSX.Element => {
   return (
@@ -11,13 +10,7 @@ const LoginFields: React.FC = (): JSX.Element => {
       <p className='text-slate-400 text-center max-w-sm gg-normal text-base leading-relaxed'>
         Leave reviews on Discord profiles and let everyone see them! To manage reviews and start posting, log in with your Discord account.
       </p>
-      <a
-        href={DISCORD_LOGIN_URL}
-        className='button !px-7 !py-3 text-base'
-      >
-        <FaDiscord className='text-2xl' />
-        Login with Discord
-      </a>
+      <DiscordLoginButton className='px-7 py-3 text-base' iconSize={24} />
     </div>
   )
 }

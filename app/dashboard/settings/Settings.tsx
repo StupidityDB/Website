@@ -4,8 +4,6 @@ import type { Settings } from '@global/functions/interface'
 import { useToken } from '@global/functions/session'
 import { notify } from '@global/functions/showToast'
 import React from 'react'
-import { ToastContainer } from 'react-toastify'
-import 'react-toastify/dist/ReactToastify.css'
 
 const Settings: React.FC = (): JSX.Element => {
   const token = useToken()
@@ -66,7 +64,6 @@ const Settings: React.FC = (): JSX.Element => {
           </div>
         </>
       )}
-      <ToastContainer />
     </div>
   )
 }

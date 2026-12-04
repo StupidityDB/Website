@@ -6,7 +6,6 @@ import { FaChevronLeft, FaChevronRight, FaTrash } from 'react-icons/fa'
 import { AdminReport, banAdminUser, deleteReview, dismissAdminReports, getAdminReports } from '@global/functions/RDBAPI'
 import { useToken } from '@global/functions/session'
 import { notify } from '@global/functions/showToast'
-import { ToastContainer } from 'react-toastify'
 import Avatar from '@global/components/Avatar'
 
 const PAGE_SIZE = 20
@@ -100,8 +99,7 @@ const ReportsPage = (): JSX.Element => {
         </div>
       </article>)}
     </section>
-    <div className='flex items-center justify-between gap-2 mt-4'><button disabled={page === 0 || loading} onClick={() => setPage(value => value - 1)} className='button !bg-slate-700 disabled:opacity-50 !px-3'><FaChevronLeft /><span className='hidden sm:inline'>Previous</span></button><span className='text-sm text-slate-400 text-center'>Page {page + 1}</span><button disabled={reports.length < PAGE_SIZE || loading} onClick={() => setPage(value => value + 1)} className='button !bg-slate-700 disabled:opacity-50 !px-3'><span className='hidden sm:inline'>Next</span><FaChevronRight /></button></div>
-    <ToastContainer />
+    <div className='flex items-center justify-between gap-2 mt-4'><button disabled={page === 0 || loading} onClick={() => setPage(value => value - 1)} className='button-secondary px-3'><FaChevronLeft /><span className='hidden sm:inline'>Previous</span></button><span className='text-sm text-slate-400 text-center'>Page {page + 1}</span><button disabled={reports.length < PAGE_SIZE || loading} onClick={() => setPage(value => value + 1)} className='button-secondary px-3'><span className='hidden sm:inline'>Next</span><FaChevronRight /></button></div>
   </main>
 }
 
