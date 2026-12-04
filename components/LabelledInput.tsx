@@ -8,12 +8,16 @@ interface LabelledInputProps {
   onChange?: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void
 }
 
-export default function LabelledInput({ label, placeholder, onChange, inputValue, multiline }: LabelledInputProps): JSX.Element {
+export default function LabelledInput({
+  label,
+  placeholder,
+  onChange,
+  inputValue,
+  multiline,
+}: LabelledInputProps): JSX.Element {
   return (
     <div className='flex flex-col gap-1.5 w-full'>
-      <label className='text-sm gg-semibold text-slate-300'>
-        {label}
-      </label>
+      <label className='text-sm gg-semibold text-slate-300'>{label}</label>
       {multiline ? (
         <textarea
           className='input resize-none min-h-[110px] scrollbarStyle'

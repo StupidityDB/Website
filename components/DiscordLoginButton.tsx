@@ -7,7 +7,11 @@ interface DiscordLoginButtonProps {
   iconSize?: number
 }
 
-export default function DiscordLoginButton({ label = 'Login with Discord', className = '', iconSize = 16 }: DiscordLoginButtonProps): JSX.Element {
+export default function DiscordLoginButton({
+  label = 'Login with Discord',
+  className = '',
+  iconSize = 16,
+}: DiscordLoginButtonProps): JSX.Element {
   return (
     <a href={DISCORD_LOGIN_URL} className={`button ${className}`}>
       <FaDiscord size={iconSize} aria-hidden />

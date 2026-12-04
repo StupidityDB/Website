@@ -18,7 +18,12 @@ interface ReviewCardProps {
   onRemoved?: (_reviewID: number) => void
 }
 
-const ReviewCard: React.FC<ReviewCardProps> = ({ review, initialVote, isProfileOwner = false, onRemoved }): JSX.Element => {
+const ReviewCard: React.FC<ReviewCardProps> = ({
+  review,
+  initialVote,
+  isProfileOwner = false,
+  onRemoved,
+}): JSX.Element => {
   const { isOpen, content, openDialog, closeDialog } = useDialog()
   const { vote, report, remove, pending } = useReviewActions()
   const currentUser = useCurrentUser()
@@ -31,18 +36,20 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, initialVote, isProfileO
   const [score, setScore] = React.useState(review.score || 0)
 
   const handleVote = async (isUpvote: boolean): Promise<void> => {
-    if (!await vote(review.id, isUpvote)) return
+    if (!(await vote(review.id, isUpvote))) return
     // Voting the same direction again removes the vote
     const next = userVote === isUpvote ? undefined : isUpvote
-    const valueOf = (v: boolean | undefined): number => v === undefined ? 0 : v ? 1 : -1
+    const valueOf = (v: boolean | undefined): number => (v === undefined ? 0 : v ? 1 : -1)
     setScore((prev) => prev + valueOf(next) - valueOf(userVote))
     setUserVote(next)
   }
 
-  const handleReport = (): void => { void report(review.id) }
+  const handleReport = (): void => {
+    void report(review.id)
+  }
 
   const handleDelete = async (): Promise<void> => {
-    if (!await remove(review.id, review.sender.discordID)) return
+    if (!(await remove(review.id, review.sender.discordID))) return
     closeDialog()
     onRemoved?.(review.id)
   }
@@ -54,9 +61,11 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, initialVote, isProfileO
         canReport={canReport}
         canDelete={canDelete}
         onReport={handleReport}
-        onDelete={() => { void handleDelete() }}
+        onDelete={() => {
+          void handleDelete()
+        }}
         onClose={closeDialog}
-      />
+      />,
     )
   }
 
@@ -68,12 +77,16 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, initialVote, isProfileO
         aria-label='Upvote'
         aria-pressed={userVote === true}
         disabled={pending}
-        onClick={() => { void handleVote(true) }}
+        onClick={() => {
+          void handleVote(true)
+        }}
         className={`px-2.5 py-1.5 hover:bg-white/5 transition-colors ${userVote === true ? 'text-green-400' : 'text-slate-400 hover:text-green-400'}`}
       >
         <FaChevronUp size={11} />
       </button>
-      <span className={`text-center text-xs gg-semibold tabular-nums py-0.5 px-1 ${userVote === true ? 'text-green-400' : userVote === false ? 'text-red-400' : 'text-slate-200'}`}>
+      <span
+        className={`text-center text-xs gg-semibold tabular-nums py-0.5 px-1 ${userVote === true ? 'text-green-400' : userVote === false ? 'text-red-400' : 'text-slate-200'}`}
+      >
         {score}
       </span>
       <button
@@ -82,7 +95,9 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, initialVote, isProfileO
         aria-label='Downvote'
         aria-pressed={userVote === false}
         disabled={pending}
-        onClick={() => { void handleVote(false) }}
+        onClick={() => {
+          void handleVote(false)
+        }}
         className={`px-2.5 py-1.5 hover:bg-white/5 transition-colors ${userVote === false ? 'text-red-400' : 'text-slate-400 hover:text-red-400'}`}
       >
         <FaChevronDown size={11} />
@@ -93,8 +108,26 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, initialVote, isProfileO
   const actions = (
     <ReviewActionBar className='md:right-16'>
       <ReviewActionButton label='Review details' icon={<FaInfoCircle size={13} />} onClick={openInfoDialog} />
-      {canReport && <ReviewActionButton label='Report' icon={<FaFlag size={13} />} tone='orange' disabled={pending} onClick={handleReport} />}
-      {canDelete && <ReviewActionButton label='Delete' icon={<FaTrash size={13} />} tone='red' disabled={pending} onClick={() => { void handleDelete() }} />}
+      {canReport && (
+        <ReviewActionButton
+          label='Report'
+          icon={<FaFlag size={13} />}
+          tone='orange'
+          disabled={pending}
+          onClick={handleReport}
+        />
+      )}
+      {canDelete && (
+        <ReviewActionButton
+          label='Delete'
+          icon={<FaTrash size={13} />}
+          tone='red'
+          disabled={pending}
+          onClick={() => {
+            void handleDelete()
+          }}
+        />
+      )}
     </ReviewActionBar>
   )
 

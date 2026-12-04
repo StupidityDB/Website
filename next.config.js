@@ -8,9 +8,7 @@ const nextConfig = {
     unoptimized: true,
   },
   async redirects() {
-    return [
-      { source: '/discord', destination: 'https://discord.com/invite/S5VTuhTgtp', permanent: false },
-    ]
+    return [{ source: '/discord', destination: 'https://discord.com/invite/S5VTuhTgtp', permanent: false }]
   },
   async headers() {
     return [

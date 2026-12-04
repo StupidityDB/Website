@@ -33,14 +33,16 @@ export default async function UserPage({ params }: PageProps): Promise<JSX.Eleme
     <ProfileView
       key={params.id}
       discordID={params.id}
-      profile={profile ?? {
-        discordID: params.id,
-        username: `Discord User (${params.id})`,
-        profilePhoto: DEFAULT_AVATAR,
-        badges: [],
-        type: 0,
-        optedOut: false,
-      }}
+      profile={
+        profile ?? {
+          discordID: params.id,
+          username: `Discord User (${params.id})`,
+          profilePhoto: DEFAULT_AVATAR,
+          badges: [],
+          type: 0,
+          optedOut: false,
+        }
+      }
       initialReviews={reviews}
       initialReviewCount={reviewCount}
     />

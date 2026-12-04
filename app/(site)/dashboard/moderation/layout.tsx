@@ -14,7 +14,9 @@ export default function ModerationLayout({ children }: { children: React.ReactNo
   return (
     <div className='flex-1 flex flex-col w-full max-w-5xl mx-auto'>
       {pathname !== '/dashboard/moderation' && (
-        <Link href='/dashboard/moderation' className='link text-sm self-start mb-4'>Moderation home</Link>
+        <Link href='/dashboard/moderation' className='link text-sm self-start mb-4'>
+          Moderation home
+        </Link>
       )}
       {children}
     </div>

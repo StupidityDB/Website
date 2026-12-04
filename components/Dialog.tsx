@@ -68,11 +68,16 @@ export const Dialog: React.FC<DialogProps> = ({ content, isOpen, onClose }) => {
         {content}
       </div>
     </div>,
-    document.body
+    document.body,
   )
 }
 
-export function useDialog(): { isOpen: boolean; content: React.ReactNode; openDialog: (_content: React.ReactNode) => void; closeDialog: () => void } {
+export function useDialog(): {
+  isOpen: boolean
+  content: React.ReactNode
+  openDialog: (_content: React.ReactNode) => void
+  closeDialog: () => void
+} {
   const [isOpen, setIsOpen] = React.useState(false)
   const [content, setContent] = React.useState<React.ReactNode>(null)
 

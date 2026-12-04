@@ -1,11 +1,7 @@
 {
-  "extends": [
-    "next/core-web-vitals"
-  ],
+  "extends": ["next/core-web-vitals", "prettier"],
   "parser": "@typescript-eslint/parser",
-  "plugins": [
-    "@typescript-eslint"
-  ],
+  "plugins": ["@typescript-eslint"],
   "rules": {
     "no-console": "off",
     "no-unused-vars": [
@@ -14,10 +10,7 @@
         "argsIgnorePattern": "^_"
       }
     ],
-    "react/jsx-fragments": [
-      "error",
-      "syntax"
-    ],
+    "react/jsx-fragments": ["error", "syntax"],
     "react/jsx-curly-brace-presence": [
       "error",
       {
@@ -30,10 +23,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "*.ts",
-        "*.tsx"
-      ],
+      "files": ["*.ts", "*.tsx"],
       "rules": {
         "no-unused-vars": "off",
         "@typescript-eslint/no-unused-vars": [

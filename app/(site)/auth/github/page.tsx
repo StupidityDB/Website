@@ -21,10 +21,14 @@ function GithubAuth(): JSX.Element {
     oauthGithub({ token, code }).then((res) => {
       if (res.success) {
         setState('Linked successfully, redirecting...')
-        redirectTimer = setTimeout(() => { window.location.href = '/dashboard/settings' }, 1000)
+        redirectTimer = setTimeout(() => {
+          window.location.href = '/dashboard/settings'
+        }, 1000)
       } else {
         setState(res.message || 'Error linking GitHub account')
-        redirectTimer = setTimeout(() => { window.location.href = '/dashboard/' }, 3000)
+        redirectTimer = setTimeout(() => {
+          window.location.href = '/dashboard/'
+        }, 3000)
       }
     })
     return () => clearTimeout(redirectTimer)

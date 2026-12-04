@@ -4,5 +4,9 @@ const subscribe = (): (() => void) => () => {}
 
 // False on the server and during hydration
 export function useHydrated(): boolean {
-  return useSyncExternalStore(subscribe, () => true, () => false)
+  return useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  )
 }

@@ -24,19 +24,23 @@ const Settings: React.FC = (): JSX.Element => {
       setSettings(res)
       setChecked(!res.opt)
     })
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [token])
 
   function saveSettings(): void {
     if (!token) return
     setSaving(true)
-    setRDBSettings({ settings: { opt: !checked }, token: token }).then((ok) => {
-      if (ok) {
-        notify({ message: 'Settings successfully saved', type: 'success' })
-      } else {
-        notify({ message: 'An unknown error has occurred', type: 'error' })
-      }
-    }).finally(() => setSaving(false))
+    setRDBSettings({ settings: { opt: !checked }, token: token })
+      .then((ok) => {
+        if (ok) {
+          notify({ message: 'Settings successfully saved', type: 'success' })
+        } else {
+          notify({ message: 'An unknown error has occurred', type: 'error' })
+        }
+      })
+      .finally(() => setSaving(false))
   }
 
   return (
@@ -52,7 +56,9 @@ const Settings: React.FC = (): JSX.Element => {
             <div className='flex items-center justify-between gap-4 p-5'>
               <div className='flex flex-col gap-1 min-w-0'>
                 <span className='gg-semibold text-slate-100'>Let people review me</span>
-                <span className='text-sm text-slate-400 gg-normal'>When disabled, your profile is opted out and nobody can leave new reviews on it.</span>
+                <span className='text-sm text-slate-400 gg-normal'>
+                  When disabled, your profile is opted out and nobody can leave new reviews on it.
+                </span>
               </div>
               <Toggle onChange={setChecked} checked={checked} />
             </div>

@@ -12,12 +12,16 @@ export function toProfileReviews(res: GetReviews): { reviews: Review[]; reviewCo
   return { reviews, reviewCount: res.reviewCount ?? res.review_count ?? reviews.length }
 }
 
-export function toVoteMap(res: { success: boolean; votes: { reviewID: number; isUpvote: boolean }[] } | null): Record<number, boolean> {
+export function toVoteMap(
+  res: { success: boolean; votes: { reviewID: number; isUpvote: boolean }[] } | null,
+): Record<number, boolean> {
   return res?.success ? Object.fromEntries(res.votes.map((v) => [v.reviewID, v.isUpvote])) : {}
 }
 
 // Shared by generateMetadata and the page within one request
-export const loadProfile = cache(async (discordID: string): Promise<{ profile: UserProfile | null; reviews: Review[]; reviewCount: number }> => {
-  const [profile, reviewsRes] = await Promise.all([getUserInfoByID({ discordID }), getReviews({ discordID })])
-  return { profile, ...toProfileReviews(reviewsRes) }
-})
+export const loadProfile = cache(
+  async (discordID: string): Promise<{ profile: UserProfile | null; reviews: Review[]; reviewCount: number }> => {
+    const [profile, reviewsRes] = await Promise.all([getUserInfoByID({ discordID }), getReviews({ discordID })])
+    return { profile, ...toProfileReviews(reviewsRes) }
+  },
+)

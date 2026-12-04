@@ -29,7 +29,9 @@ export default async function Leaderboard(): Promise<JSX.Element> {
               href={`/users/${user.discord_id}`}
               className='card flex items-center gap-3 sm:gap-4 px-3.5 sm:px-5 py-3 hover:border-blurple/40 hover:bg-surface-3 transition-colors'
             >
-              <span className={`flex items-center justify-center w-9 h-9 rounded-lg border text-sm gg-bold tabular-nums flex-shrink-0 ${rankStyles[index] ?? 'bg-surface-0/60 text-slate-400 border-white/5'}`}>
+              <span
+                className={`flex items-center justify-center w-9 h-9 rounded-lg border text-sm gg-bold tabular-nums flex-shrink-0 ${rankStyles[index] ?? 'bg-surface-0/60 text-slate-400 border-white/5'}`}
+              >
                 {index + 1}
               </span>
               <Avatar src={user.avatar_url} alt={`Profile photo of ${user.username}`} size={44} />

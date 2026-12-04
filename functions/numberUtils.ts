@@ -8,7 +8,6 @@
  * @returns A function that takes in an object with a property `x` of type `number` and returns a
  * string with commas added as thousands separators to the `x` value.
  */
-export function numberWithCommas({ x }: { x: number; }): string {
+export function numberWithCommas({ x }: { x: number }): string {
   return x?.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 }
-

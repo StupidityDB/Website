@@ -18,10 +18,19 @@ export default function BadgeList({ badges, size, max, className = '' }: BadgeLi
       {shown.map((badge, idx) => {
         const href = safeExternalUrl(badge.redirectURL)
         const title = badge.description || badge.name
-        const icon = <Image src={badge.icon} alt={badge.name || 'Badge'} width={size} height={size} className='object-contain' />
+        const icon = (
+          <Image src={badge.icon} alt={badge.name || 'Badge'} width={size} height={size} className='object-contain' />
+        )
 
         return href ? (
-          <a key={badge.icon + idx} href={href} target='_blank' rel='noopener noreferrer' title={title} className='flex items-center flex-shrink-0 hover:scale-110 transition-transform'>
+          <a
+            key={badge.icon + idx}
+            href={href}
+            target='_blank'
+            rel='noopener noreferrer'
+            title={title}
+            className='flex items-center flex-shrink-0 hover:scale-110 transition-transform'
+          >
             {icon}
           </a>
         ) : (

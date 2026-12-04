@@ -19,16 +19,22 @@ export default async function WidgetPage({ params, searchParams }: WidgetPagePro
   if (!isDiscordID(discordID)) notFound()
 
   const { profile: found, reviews, reviewCount } = await loadProfile(discordID)
-  const profile = found ?? { discordID, username: 'Discord User', profilePhoto: DEFAULT_AVATAR, badges: [], type: 0, optedOut: false }
+  const profile = found ?? {
+    discordID,
+    username: 'Discord User',
+    profilePhoto: DEFAULT_AVATAR,
+    badges: [],
+    type: 0,
+    optedOut: false,
+  }
   const parsedScale = parseFloat(searchParams.scale ?? '')
   const scale = Number.isFinite(parsedScale) ? Math.min(Math.max(parsedScale, 0.5), 2) : 1
 
   return (
-    <div 
+    <div
       className='flex flex-col h-full w-full bg-[#313338] select-none text-slate-100 p-0 m-0 border-none'
       style={scale !== 1 ? { zoom: scale } : undefined}
     >
-      
       {/* Widget Header Bar */}
       <div className='h-12 border-b border-[#1f2023] px-3 flex items-center justify-between bg-[#2b2d31] flex-shrink-0 z-10 shadow-sm'>
         <div className='flex items-center gap-2 min-w-0'>
@@ -38,7 +44,6 @@ export default async function WidgetPage({ params, searchParams }: WidgetPagePro
             {reviewCount} reviews
           </span>
         </div>
-        
       </div>
 
       {/* Message Thread */}
@@ -60,19 +65,16 @@ export default async function WidgetPage({ params, searchParams }: WidgetPagePro
       <div className='p-2.5 bg-[#2b2d31] border-t border-[#1f2023] flex items-center justify-between flex-shrink-0 select-none'>
         <div className='flex items-center gap-2 min-w-0'>
           <div className='relative w-7 h-7 rounded-lg overflow-hidden flex-shrink-0 bg-[#1e1f22] p-0.5 border border-slate-700/30'>
-            <Image 
-              src='/logo.png' 
-              alt='ReviewDB Logo' 
-              fill 
-              className='object-contain'
-            />
+            <Image src='/logo.png' alt='ReviewDB Logo' fill className='object-contain' />
           </div>
           <div className='flex flex-col text-left min-w-0'>
             <span className='text-slate-200 font-bold text-[10px] gg-bold truncate'>Review @{profile?.username}</span>
-            <span className='text-slate-400 text-[8px] gg-normal leading-none mt-0.5 truncate'>Powered by ReviewDB</span>
+            <span className='text-slate-400 text-[8px] gg-normal leading-none mt-0.5 truncate'>
+              Powered by ReviewDB
+            </span>
           </div>
         </div>
-        
+
         <a
           href={`${SITE_URL}/users/${discordID}`}
           target='_blank'
@@ -82,7 +84,6 @@ export default async function WidgetPage({ params, searchParams }: WidgetPagePro
           Review Profile
         </a>
       </div>
-
     </div>
   )
 }

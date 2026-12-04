@@ -14,7 +14,9 @@ const COOKIE_OPTIONS = { path: '/', secure: true, sameSite: 'strict', expires: S
 const listeners = new Set<() => void>()
 function subscribe(listener: () => void): () => void {
   listeners.add(listener)
-  return () => { listeners.delete(listener) }
+  return () => {
+    listeners.delete(listener)
+  }
 }
 function emitChange(): void {
   listeners.forEach((listener) => listener())
@@ -28,7 +30,7 @@ function parseUser(raw: string | undefined): GetUser | null {
   if (!raw) return null
   try {
     const user = JSON.parse(raw)
-    return user && typeof user === 'object' && typeof user.discordID === 'string' ? user as GetUser : null
+    return user && typeof user === 'object' && typeof user.discordID === 'string' ? (user as GetUser) : null
   } catch {
     return null
   }

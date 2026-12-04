@@ -19,7 +19,8 @@ interface PendingConfirm extends ConfirmOptions {
 
 // Fallback outside the provider
 const ConfirmContext = React.createContext<Confirm>(async ({ title, message }) =>
-  window.confirm(typeof message === 'string' ? message : title))
+  window.confirm(typeof message === 'string' ? message : title),
+)
 
 // Resolves false on cancel, Escape, backdrop click, replacement or unmount
 export function ConfirmProvider({ children }: { children: React.ReactNode }): JSX.Element {
@@ -33,12 +34,16 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }): JS
     current?.resolve(confirmed)
   }, [])
 
-  const confirm = React.useCallback<Confirm>((options) => new Promise<boolean>((resolve) => {
-    pendingRef.current?.resolve(false)
-    const next = { ...options, resolve }
-    pendingRef.current = next
-    setPending(next)
-  }), [])
+  const confirm = React.useCallback<Confirm>(
+    (options) =>
+      new Promise<boolean>((resolve) => {
+        pendingRef.current?.resolve(false)
+        const next = { ...options, resolve }
+        pendingRef.current = next
+        setPending(next)
+      }),
+    [],
+  )
 
   React.useEffect(() => () => pendingRef.current?.resolve(false), [])
 
@@ -56,15 +61,17 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }): JS
       <Dialog
         isOpen={pending !== null}
         onClose={cancel}
-        content={pending && (
-          <ConfirmationModal
-            title={pending.title}
-            message={pending.message}
-            submitText={pending.confirmText}
-            onConfirm={() => settle(true)}
-            onCancel={cancel}
-          />
-        )}
+        content={
+          pending && (
+            <ConfirmationModal
+              title={pending.title}
+              message={pending.message}
+              submitText={pending.confirmText}
+              onConfirm={() => settle(true)}
+              onCancel={cancel}
+            />
+          )
+        }
       />
     </ConfirmContext.Provider>
   )

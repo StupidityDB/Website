@@ -23,7 +23,7 @@ const DiscordMessage: React.FC<DiscordMessageProps> = ({
   isAdmin,
   onVote,
   onDelete,
-  onReport
+  onReport,
 }) => {
   const { canReport, canDelete } = getReviewPermissions(review, currentUserId, { isAdmin, isProfileOwner })
   // id 0 is the API's system notice
@@ -63,8 +63,20 @@ const DiscordMessage: React.FC<DiscordMessageProps> = ({
 
   const actions = interactive && (
     <ReviewActionBar className='md:right-4'>
-      <ReviewActionButton label='Upvote' icon={<FaThumbsUp size={13} />} tone='green' active={userVote === true} onClick={() => onVote(true)} />
-      <ReviewActionButton label='Downvote' icon={<FaThumbsDown size={13} />} tone='red' active={userVote === false} onClick={() => onVote(false)} />
+      <ReviewActionButton
+        label='Upvote'
+        icon={<FaThumbsUp size={13} />}
+        tone='green'
+        active={userVote === true}
+        onClick={() => onVote(true)}
+      />
+      <ReviewActionButton
+        label='Downvote'
+        icon={<FaThumbsDown size={13} />}
+        tone='red'
+        active={userVote === false}
+        onClick={() => onVote(false)}
+      />
       {canReport && currentUserId && (
         <ReviewActionButton label='Report' icon={<FaFlag size={13} />} tone='orange' onClick={onReport} />
       )}

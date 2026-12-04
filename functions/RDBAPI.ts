@@ -1,7 +1,18 @@
 // Shared by client, edge and server code, so no browser-only imports
 
 import { API_BASE_URL } from '@global/functions/constants'
-import { AddReview, ApiResult, DeleteReview, GetReviews, GetUser, LeaderboardUser, ReportReview, Review, Settings, UserProfile } from '@global/functions/interface'
+import {
+  AddReview,
+  ApiResult,
+  DeleteReview,
+  GetReviews,
+  GetUser,
+  LeaderboardUser,
+  ReportReview,
+  Review,
+  Settings,
+  UserProfile,
+} from '@global/functions/interface'
 
 interface RawResponse<T> {
   ok: boolean
@@ -13,7 +24,7 @@ interface RawResponse<T> {
 async function request<T>(path: string, init?: RequestInit): Promise<RawResponse<T>> {
   try {
     const res = await fetch(`${API_BASE_URL}${path}`, init)
-    const data = await res.json().catch(() => null) as T | null
+    const data = (await res.json().catch(() => null)) as T | null
     return { ok: res.ok, status: res.status, data }
   } catch (err) {
     console.error(`ReviewDB API request failed: ${path}`, err)
@@ -69,7 +80,13 @@ export async function searchReviews({ token, query }: { token: string; query: st
   return { ...res, reviews: Array.isArray(res.reviews) ? res.reviews : [] }
 }
 
-export async function addReview({ discordID, review }: { discordID: string; review: { token: string; comment: string; reviewtype: number } }): Promise<AddReview> {
+export async function addReview({
+  discordID,
+  review,
+}: {
+  discordID: string
+  review: { token: string; comment: string; reviewtype: number }
+}): Promise<AddReview> {
   const res = await requestResult<AddReview>(`/api/reviewdb/users/${encodeURIComponent(discordID)}/reviews`, {
     method: 'PUT',
     body: JSON.stringify(review),
@@ -77,7 +94,15 @@ export async function addReview({ discordID, review }: { discordID: string; revi
   return { ...res, updated: res.updated ?? false }
 }
 
-export function deleteReview({ reviewID, discordID, token }: { reviewID: number; discordID: string; token: string }): Promise<DeleteReview> {
+export function deleteReview({
+  reviewID,
+  discordID,
+  token,
+}: {
+  reviewID: number
+  discordID: string
+  token: string
+}): Promise<DeleteReview> {
   return requestResult<DeleteReview>(`/api/reviewdb/users/${encodeURIComponent(discordID)}/reviews`, {
     method: 'DELETE',
     body: JSON.stringify({ reviewid: reviewID, token }),
@@ -91,17 +116,31 @@ export function reportReview({ reviewID, token }: { reviewID: number; token: str
   })
 }
 
-export function voteReview({ reviewID, token, isUpvote }: { reviewID: number; token: string; isUpvote: boolean }): Promise<ApiResult> {
+export function voteReview({
+  reviewID,
+  token,
+  isUpvote,
+}: {
+  reviewID: number
+  token: string
+  isUpvote: boolean
+}): Promise<ApiResult> {
   return requestResult(`/api/reviewdb/reviews/${reviewID}/vote`, {
     method: 'POST',
-    headers: { 'Authorization': token, 'Content-Type': 'application/json' },
+    headers: { Authorization: token, 'Content-Type': 'application/json' },
     body: JSON.stringify({ isUpvote }),
   })
 }
 
-export function getReviewVotes({ discordID, token }: { discordID: string; token: string }): Promise<{ success: boolean; votes: { reviewID: number; isUpvote: boolean }[] } | null> {
+export function getReviewVotes({
+  discordID,
+  token,
+}: {
+  discordID: string
+  token: string
+}): Promise<{ success: boolean; votes: { reviewID: number; isUpvote: boolean }[] } | null> {
   return requestData(`/api/reviewdb/users/${encodeURIComponent(discordID)}/reviews/votes`, {
-    headers: { 'Authorization': token },
+    headers: { Authorization: token },
   })
 }
 
@@ -116,14 +155,20 @@ export async function getLeaderboard(): Promise<LeaderboardUser[]> {
 
 export function getRDBSettings({ token }: { token: string }): Promise<Settings | null> {
   return requestData<Settings>('/api/reviewdb/settings', {
-    headers: { 'Authorization': token },
+    headers: { Authorization: token },
   })
 }
 
-export function setRDBSettings({ settings, token }: { settings: Pick<Settings, 'opt'>; token: string }): Promise<boolean> {
+export function setRDBSettings({
+  settings,
+  token,
+}: {
+  settings: Pick<Settings, 'opt'>
+  token: string
+}): Promise<boolean> {
   return requestOk('/api/reviewdb/settings', {
     method: 'PATCH',
-    headers: { 'Authorization': token },
+    headers: { Authorization: token },
     body: JSON.stringify(settings),
   })
 }
@@ -131,7 +176,7 @@ export function setRDBSettings({ settings, token }: { settings: Pick<Settings, '
 export function submitRDBAppeal({ token, appealText }: { token: string; appealText: string }): Promise<ApiResult> {
   return requestResult('/api/reviewdb/appeals', {
     method: 'PUT',
-    headers: { 'Authorization': token },
+    headers: { Authorization: token },
     body: JSON.stringify({ appealText }),
   })
 }
@@ -139,7 +184,7 @@ export function submitRDBAppeal({ token, appealText }: { token: string; appealTe
 export function oauthGithub({ code, token }: { code: string; token: string }): Promise<ApiResult> {
   return requestResult(`/api/reviewdb/oauth/github?code=${encodeURIComponent(code)}`, {
     method: 'POST',
-    headers: { 'Authorization': token },
+    headers: { Authorization: token },
   })
 }
 
@@ -189,11 +234,23 @@ export function getAdminUser({ id, token }: { id: string; token: string }): Prom
   return requestData(`/api/reviewdb/admin/users/${encodeURIComponent(id)}`, { headers: adminHeaders(token) })
 }
 
-export function getAdminUserReviews({ id, token }: { id: string; token: string }): Promise<{ reviews: Review[]; reviewCount: number } | null> {
+export function getAdminUserReviews({
+  id,
+  token,
+}: {
+  id: string
+  token: string
+}): Promise<{ reviews: Review[]; reviewCount: number } | null> {
   return requestData(`/api/reviewdb/admin/users/${encodeURIComponent(id)}/reviews`, { headers: adminHeaders(token) })
 }
 
-export function updateAdminUser({ user, token }: { user: Pick<AdminUser, 'id' | 'type'>; token: string }): Promise<boolean> {
+export function updateAdminUser({
+  user,
+  token,
+}: {
+  user: Pick<AdminUser, 'id' | 'type'>
+  token: string
+}): Promise<boolean> {
   return requestOk('/api/reviewdb/admin/users', {
     method: 'PATCH',
     headers: adminHeaders(token),
@@ -201,8 +258,18 @@ export function updateAdminUser({ user, token }: { user: Pick<AdminUser, 'id' | 
   })
 }
 
-export async function getAdminReports({ token, limit = 20, offset = 0 }: { token: string; limit?: number; offset?: number }): Promise<AdminReport[] | null> {
-  const reports = await requestData<AdminReport[]>(`/api/reviewdb/admin/reports?limit=${limit}&offset=${offset}`, { headers: adminHeaders(token) })
+export async function getAdminReports({
+  token,
+  limit = 20,
+  offset = 0,
+}: {
+  token: string
+  limit?: number
+  offset?: number
+}): Promise<AdminReport[] | null> {
+  const reports = await requestData<AdminReport[]>(`/api/reviewdb/admin/reports?limit=${limit}&offset=${offset}`, {
+    headers: adminHeaders(token),
+  })
   return Array.isArray(reports) ? reports : null
 }
 
@@ -214,7 +281,17 @@ export function dismissAdminReports({ reportIDs, token }: { reportIDs: number[];
   })
 }
 
-export function banAdminUser({ id, reviewID, days, token }: { id: string; reviewID?: number; days: 1 | 3 | 7 | 30; token: string }): Promise<ApiResult> {
+export function banAdminUser({
+  id,
+  reviewID,
+  days,
+  token,
+}: {
+  id: string
+  reviewID?: number
+  days: 1 | 3 | 7 | 30
+  token: string
+}): Promise<ApiResult> {
   return requestResult(`/api/reviewdb/admin/users/${encodeURIComponent(id)}/ban`, {
     method: 'POST',
     headers: adminHeaders(token),
@@ -243,7 +320,17 @@ export function getAdminFilters({ token }: { token: string }): Promise<AdminFilt
   return requestData('/api/reviewdb/admin/filters', { headers: adminHeaders(token) })
 }
 
-export function updateAdminFilter({ word, type, remove, token }: { word: string; type: 'profane' | 'lightProfane' | 'ban'; remove?: boolean; token: string }): Promise<boolean> {
+export function updateAdminFilter({
+  word,
+  type,
+  remove,
+  token,
+}: {
+  word: string
+  type: 'profane' | 'lightProfane' | 'ban'
+  remove?: boolean
+  token: string
+}): Promise<boolean> {
   return requestOk('/api/reviewdb/admin/filters', {
     method: remove ? 'DELETE' : 'PUT',
     headers: adminHeaders(token),

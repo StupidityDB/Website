@@ -12,8 +12,15 @@ interface ReviewDialogContentProps {
   onClose: () => void
 }
 
-const ReviewDialogContent: React.FC<ReviewDialogContentProps> = ({ review, canReport, canDelete, onReport, onDelete, onClose }): JSX.Element => {
-  const infoRows: Array<{ label: string, value: React.ReactNode }> = [
+const ReviewDialogContent: React.FC<ReviewDialogContentProps> = ({
+  review,
+  canReport,
+  canDelete,
+  onReport,
+  onDelete,
+  onClose,
+}): JSX.Element => {
+  const infoRows: Array<{ label: string; value: React.ReactNode }> = [
     { label: 'Review ID', value: review.id },
     { label: 'Review Date', value: new Date(review.timestamp * 1000).toLocaleString() },
     ...(review.query ? [{ label: 'Found under', value: review.query }] : []),
@@ -49,9 +56,19 @@ const ReviewDialogContent: React.FC<ReviewDialogContentProps> = ({ review, canRe
 
       {/* Actions */}
       <div className='flex flex-col-reverse sm:flex-row justify-end gap-2.5'>
-        <button type='button' onClick={onClose} className='button-secondary text-sm'>Close</button>
-        {canReport && <button type='button' className='button-warning text-sm' onClick={onReport}>Report</button>}
-        {canDelete && <button type='button' className='button-danger text-sm' onClick={onDelete}>Delete</button>}
+        <button type='button' onClick={onClose} className='button-secondary text-sm'>
+          Close
+        </button>
+        {canReport && (
+          <button type='button' className='button-warning text-sm' onClick={onReport}>
+            Report
+          </button>
+        )}
+        {canDelete && (
+          <button type='button' className='button-danger text-sm' onClick={onDelete}>
+            Delete
+          </button>
+        )}
       </div>
     </div>
   )

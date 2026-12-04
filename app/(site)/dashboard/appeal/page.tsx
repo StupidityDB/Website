@@ -34,7 +34,9 @@ const Home = (): JSX.Element => {
       message: (
         <>
           <p>If you would like us to respond to your appeal, you must join our Discord server.</p>
-          <a className='link' href='/discord' target='_blank'>You can join here</a>
+          <a className='link' href='/discord' target='_blank'>
+            You can join here
+          </a>
         </>
       ),
     })
@@ -59,7 +61,9 @@ const Home = (): JSX.Element => {
       <div className='flex flex-col gap-6 w-full max-w-2xl mx-auto'>
         <div className='flex flex-col gap-1.5'>
           <h1 className='text-2xl sm:text-3xl gg-bold text-white'>Appeal Ban</h1>
-          <p className='text-sm sm:text-base text-slate-400 gg-normal'>Banned from ReviewDB? Tell us why we should reconsider.</p>
+          <p className='text-sm sm:text-base text-slate-400 gg-normal'>
+            Banned from ReviewDB? Tell us why we should reconsider.
+          </p>
         </div>
 
         {!isBanned && (
@@ -69,18 +73,26 @@ const Home = (): JSX.Element => {
         )}
 
         <div className='card flex flex-col gap-5 p-5 sm:p-6'>
-          <LabelledInput multiline label='Why do you think you should be unbanned?' placeholder='Write a reason' onChange={(e) => setAppealText(e.target.value)} />
+          <LabelledInput
+            multiline
+            label='Why do you think you should be unbanned?'
+            placeholder='Write a reason'
+            onChange={(e) => setAppealText(e.target.value)}
+          />
           <LabelledInput label='Your Discord username' inputValue={user?.username} />
           <LabelledInput label='Your Discord ID' inputValue={user?.discordID} />
 
-          <button className='button self-end'
+          <button
+            className='button self-end'
             title='Submit appeal'
             disabled={!isBanned || submitting}
-            onClick={() => { void submitAppeal() }}>
+            onClick={() => {
+              void submitAppeal()
+            }}
+          >
             {submitting ? 'Submitting...' : 'Submit Appeal'}
           </button>
         </div>
-
       </div>
     </>
   )

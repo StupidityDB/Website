@@ -24,7 +24,10 @@ export async function dashboardSearch(query: string): Promise<DashboardResults |
       return null
     }
     // id 0 is the API's placeholder review
-    return { reviews: res.reviews.filter((review) => review.id !== 0).map((review) => ({ ...review, query: '' })), votes: toVoteMap(votes) }
+    return {
+      reviews: res.reviews.filter((review) => review.id !== 0).map((review) => ({ ...review, query: '' })),
+      votes: toVoteMap(votes),
+    }
   }
 
   const res = await searchReviews({ query, token: token || '' })
