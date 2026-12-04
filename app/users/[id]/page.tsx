@@ -9,7 +9,8 @@ import { FaDiscord, FaPaperPlane, FaCode, FaCheck, FaExclamationTriangle } from 
 import 'react-toastify/dist/ReactToastify.css'
 
 import { getToken, useCurrentUser, useToken } from '@global/functions/session'
-import { getReviews, getUserInfoByID, addReview, deleteReview, reportReview, voteReview, getReviewVotes } from '@global/functions/RDBAPI'
+import { getReviews, getUserInfoByID, addReview, getReviewVotes } from '@global/functions/RDBAPI'
+import { useReviewActions } from '@global/functions/useReviewActions'
 import { Review, UserProfile } from '@global/functions/interface'
 import { notify } from '@global/functions/showToast'
 import DiscordMessage from '@global/components/DiscordMessage'
@@ -27,6 +28,7 @@ const ProfilePage: React.FC = () => {
   const [reviews, setReviews] = React.useState<Review[]>([])
   const [reviewCount, setReviewCount] = React.useState<number>(0)
   const [userVotes, setUserVotes] = React.useState<Record<number, boolean | undefined>>({}) // reviewID -> isUpvote
+  const reviewActions = useReviewActions()
   const [loading, setLoading] = React.useState(true)
   const [comment, setComment] = React.useState('')
   const [submitting, setSubmitting] = React.useState(false)
@@ -132,79 +134,30 @@ const ProfilePage: React.FC = () => {
     }
   }
 
-  // Handle upvoting/downvoting
   const handleVote = async (reviewID: number, isUpvote: boolean): Promise<void> => {
-    if (!token) {
-      notify({ message: 'Log in to vote on reviews.', type: 'error' })
-      return
-    }
-
-    try {
-      // Optimistic state update
-      const currentVote = userVotes[reviewID]
-      if (currentVote === isUpvote) {
-        // Toggle off the vote
-      }
-
-      const res = await voteReview({ reviewID, token, isUpvote })
-      if (res && res.success) {
-        // Update local state
-        setUserVotes((prev) => ({
-          ...prev,
-          [reviewID]: prev[reviewID] === isUpvote ? undefined : isUpvote
-        }))
-        // Refresh to update exact score counts from server
-        const reviewsRes = await getReviews({ discordID })
-        if (reviewsRes && reviewsRes.success !== false) {
-          const sortedReviews = [...(reviewsRes.reviews || [])].reverse()
-          setReviews(sortedReviews)
-          const count = reviewsRes.reviewCount ?? reviewsRes.review_count ?? sortedReviews.length
-          setReviewCount(count)
-        }
-      } else {
-        notify({ message: res?.message || 'Vote failed.', type: 'error' })
-      }
-    } catch (err) {
-      console.error(err)
+    if (!await reviewActions.vote(reviewID, isUpvote)) return
+    setUserVotes((prev) => ({
+      ...prev,
+      // Voting the same direction again removes the vote
+      [reviewID]: prev[reviewID] === isUpvote ? undefined : isUpvote
+    }))
+    const reviewsRes = await getReviews({ discordID })
+    if (reviewsRes.success) {
+      const sortedReviews = [...reviewsRes.reviews].reverse()
+      setReviews(sortedReviews)
+      setReviewCount(reviewsRes.reviewCount ?? reviewsRes.review_count ?? sortedReviews.length)
     }
   }
 
-  // Handle report review
   const handleReport = async (reviewID: number): Promise<void> => {
-    if (!token) {
-      notify({ message: 'Log in to report reviews.', type: 'error' })
-      return
-    }
-
-    if (!confirm('Are you sure you want to report this review for harassment or spam?')) return
-
-    try {
-      const res = await reportReview({ reviewID, token })
-      if (res && res.success) {
-        notify({ message: 'Review reported successfully.', type: 'success' })
-      } else {
-        notify({ message: res?.message || 'Failed to report review.', type: 'error' })
-      }
-    } catch (err) {
-      console.error(err)
-    }
+    await reviewActions.report(reviewID)
   }
 
-  // Handle delete review
   const handleDelete = async (reviewID: number): Promise<void> => {
-    if (!token) return
-
-    if (!confirm('Are you sure you want to permanently delete this review?')) return
-
     try {
-      const res = await deleteReview({ reviewID, discordID, token })
-      if (res && res.success) {
-        notify({ message: 'Review deleted successfully.', type: 'success' })
-        setReviews((prev) => prev.filter((r) => r.id !== reviewID))
-        setReviewCount((prev) => Math.max(0, prev - 1))
-      } else {
-        notify({ message: res?.message || 'Failed to delete review.', type: 'error' })
-      }
+      if (!await reviewActions.remove(reviewID, discordID)) return
+      setReviews((prev) => prev.filter((r) => r.id !== reviewID))
+      setReviewCount((prev) => Math.max(0, prev - 1))
     } catch (err) {
       console.error(err)
     }

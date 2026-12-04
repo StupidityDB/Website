@@ -4,7 +4,9 @@ import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 import { FaSearch, FaListUl } from 'react-icons/fa'
 
+import ReviewCard from '@global/app/dashboard/ReviewCard'
 import { handleClick } from '@global/app/dashboard/dashboardUtils/handleClick'
+import { Review } from '@global/functions/interface'
 import { useCurrentUser } from '@global/functions/session'
 import useInputValueState from '@global/app/dashboard/dashboardUtils/useInputValueState'
 import { getQueryParameterValue } from '@global/functions/paramUtils'
@@ -14,7 +16,7 @@ const Dashboard: React.FC = (): JSX.Element => {
   const admin = useCurrentUser()?.type
   const [isMounted, setIsMounted] = React.useState(false)
   const [loading, setLoading] = React.useState(false)
-  const [reviews, setReviews] = React.useState<JSX.Element[]>([])
+  const [reviews, setReviews] = React.useState<Review[]>([])
   const { inputValue, handleChange } = useInputValueState(isMounted)
 
   React.useEffect(() => {
@@ -27,7 +29,6 @@ const Dashboard: React.FC = (): JSX.Element => {
     const query = getQueryParameterValue({ param: 'query' })
     if (query) {
       handleClick({
-        admin,
         inputValue: query,
         setReviews,
         setLoading
@@ -38,7 +39,6 @@ const Dashboard: React.FC = (): JSX.Element => {
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
     if (event.key === 'Enter') {
       handleClick({
-        admin,
         setReviews,
         setLoading,
         inputValue,
@@ -46,9 +46,12 @@ const Dashboard: React.FC = (): JSX.Element => {
     }
   }
 
+  const removeReview = React.useCallback((reviewID: number): void => {
+    setReviews((prev) => prev.filter((review) => review.id !== reviewID))
+  }, [])
+
   const handleClickWrapper = (): void => {
     handleClick({
-      admin,
       inputValue,
       setReviews,
       setLoading,
@@ -123,7 +126,9 @@ const Dashboard: React.FC = (): JSX.Element => {
             </div>
             <div className='flex-1 min-h-0 flex flex-col bg-surface-3 border border-white/5 rounded-xl overflow-hidden'>
               <div className='flex-1 overflow-y-auto px-1.5 sm:px-2 pt-4 pb-2 flex flex-col gap-0.5 scrollbarStyle'>
-                {reviews}
+                {reviews.map((review) => (
+                  <ReviewCard key={review.id} review={review} onRemoved={removeReview} />
+                ))}
               </div>
             </div>
           </div>

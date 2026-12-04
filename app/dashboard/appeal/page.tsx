@@ -1,8 +1,7 @@
 'use client'
 
 import LoginFields from '@global/app/dashboard/LoginFields'
-import ConfirmationModal from '@global/app/modals/ConfirmationModal'
-import { Dialog, useDialog } from '@global/components/Dialog'
+import { useConfirm } from '@global/components/ConfirmProvider'
 import LabelledInput from '@global/components/LabelledInput'
 import { submitRDBAppeal } from '@global/functions/RDBAPI'
 import { useCurrentUser, useToken } from '@global/functions/session'
@@ -13,24 +12,42 @@ import { UserType } from '@global/functions/constants'
 
 const Home = (): JSX.Element => {
   const user = useCurrentUser()
-  const { isOpen, content, openDialog, closeDialog } = useDialog()
   const token = useToken()
+  const confirm = useConfirm()
   const [appealText, setAppealText] = React.useState('')
+  const [submitting, setSubmitting] = React.useState(false)
 
   const isBanned = !!user?.banInfo || user?.type === UserType.Banned
 
-  const submitAppeal = (): void => {
+  const submitAppeal = async (): Promise<void> => {
     if (!token) {
       notify({ type: 'error', message: 'You need to be logged in to submit an appeal' })
+      return
+    }
+    if (!appealText.trim()) {
+      notify({ type: 'error', message: 'Please write why you should be unbanned' })
+      return
+    }
+
+    const confirmed = await confirm({
+      title: 'Warning',
+      confirmText: 'Submit',
+      message: (
+        <>
+          <p>If you would like us to respond to your appeal, you must join our Discord server.</p>
+          <a className='link' href='/discord' target='_blank'>You can join here</a>
+        </>
+      ),
+    })
+    if (!confirmed) return
+
+    setSubmitting(true)
+    const res = await submitRDBAppeal({ token, appealText: appealText.trim() })
+    setSubmitting(false)
+    if (res.success) {
+      notify({ type: 'success', message: 'Appeal submitted successfully' })
     } else {
-      submitRDBAppeal({ token: token, appealText: appealText }).then((res) => {
-        if (res.success) {
-          notify({ type: 'success', message: 'Appeal submitted successfully' })
-        } else {
-          notify({ type: 'error', message: res.message || 'Error submitting appeal' })
-        }
-      })
-      closeDialog()
+      notify({ type: 'error', message: res.message || 'Error submitting appeal' })
     }
   }
 
@@ -40,8 +57,6 @@ const Home = (): JSX.Element => {
 
   return (
     <>
-      <Dialog content={content} isOpen={isOpen} onClose={closeDialog} />
-
       <div className='flex flex-col gap-6 w-full max-w-2xl mx-auto'>
         <div className='flex flex-col gap-1.5'>
           <h1 className='text-2xl sm:text-3xl gg-bold text-white'>Appeal Ban</h1>
@@ -61,16 +76,9 @@ const Home = (): JSX.Element => {
 
           <button className='button self-end'
             title='Submit appeal'
-            disabled={!isBanned}
-            onClick={() => {
-              openDialog(<ConfirmationModal title='Warning' message={(
-                <>
-                  <p>If you would like us to respond to your appeal, you must join our Discord server.</p>
-                  <a className='link' href='/discord' target='_blank'>You can join here</a>
-                </>
-              )} onConfirm={submitAppeal} onCancel={closeDialog} />)
-            }}>
-            Submit Appeal
+            disabled={!isBanned || submitting}
+            onClick={() => { void submitAppeal() }}>
+            {submitting ? 'Submitting...' : 'Submit Appeal'}
           </button>
         </div>
 

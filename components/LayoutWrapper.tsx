@@ -4,6 +4,7 @@ import React from 'react'
 import { usePathname } from 'next/navigation'
 import TopBar from '@global/components/TopBar'
 import BottomBar from '@global/components/BottomBar'
+import { ConfirmProvider } from '@global/components/ConfirmProvider'
 
 export default function LayoutWrapper({ children }: { children: React.ReactNode }): JSX.Element {
   const pathname = usePathname()
@@ -18,16 +19,18 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
   }
 
   return (
-    <div className='flex flex-col h-full'>
-      <TopBar />
+    <ConfirmProvider>
+      <div className='flex flex-col h-full'>
+        <TopBar />
 
-      <main id='root' className='flex-1 min-h-0 overflow-y-auto scrollbarStyle'>
-        <div className='flex flex-col min-h-full w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6'>
-          {children}
-        </div>
-      </main>
+        <main id='root' className='flex-1 min-h-0 overflow-y-auto scrollbarStyle'>
+          <div className='flex flex-col min-h-full w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6'>
+            {children}
+          </div>
+        </main>
 
-      <BottomBar />
-    </div>
+        <BottomBar />
+      </div>
+    </ConfirmProvider>
   )
 }

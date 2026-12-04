@@ -1,4 +1,3 @@
-import { ReactNode } from 'react'
 import { ToastPosition } from 'react-toastify'
 
 /* metrics */
@@ -99,32 +98,12 @@ export interface InputValueState {
   handleChange?: (event: React.ChangeEvent<HTMLInputElement>) => void // eslint-disable-line no-unused-vars
 }
 
-/* dashboard handleClick props */
-export interface HandleClickProps {
-  eventOrQuery?: React.MouseEvent | string;
-  admin: number | undefined;
-  inputValue: string;
-  setReviews: React.Dispatch<React.SetStateAction<JSX.Element[]>>;
-  setLoading?: (loading: boolean) => void; // eslint-disable-line no-unused-vars
-}
-
 /* toggle props */
 export interface ToggleProps {
   checked?: boolean;
   onChange?: (isChecked: boolean) => void; // eslint-disable-line no-unused-vars
   label?: string;
   className?: string;
-}
-
-/* review card props */
-export interface ReviewCardProps {
-  review: Review;
-  handleReportReviewClick: (reviewId: number) => void; // eslint-disable-line no-unused-vars
-  handleDeleteReviewClick: (reviewId: number, discordId: string) => Promise<boolean>; // eslint-disable-line no-unused-vars
-  isAdmin: number | undefined;
-}
-export interface ReviewDialogContentProps extends ReviewCardProps {
-  closeDialog: () => void;
 }
 
 /* notify props */
@@ -139,19 +118,6 @@ export interface ToastOptions {
   draggable?: boolean;
   progress?: number | undefined;
   theme?: 'dark' | 'light' | 'colored';
-}
-
-/* dialog props */
-export interface DialogProps {
-  content: ReactNode;
-  isOpen: boolean;
-  onClose: () => void;
-}
-export interface UseDialog {
-  isOpen: boolean;
-  content: React.ReactNode;
-  openDialog: (content: React.ReactNode) => void; // eslint-disable-line no-unused-vars
-  closeDialog: () => void;
 }
 
 /* rdb user settings */

@@ -6,11 +6,9 @@ import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 
 import ReviewCard from '@global/app/dashboard/ReviewCard'
-import { handleDeleteReviewClick, handleReportReviewClick } from '@global/app/dashboard/dashboardUtils/reviewHandler'
 import { getReviews } from '@global/functions/RDBAPI'
 import { useCurrentUser } from '@global/functions/session'
 import { Review } from '@global/functions/interface'
-import { UserType } from '@global/functions/constants'
 import Avatar from '@global/components/Avatar'
 
 const View: React.FC = (): JSX.Element => {
@@ -36,14 +34,9 @@ const View: React.FC = (): JSX.Element => {
     return () => { cancelled = true }
   }, [discordID])
 
-  // You own this profile, so any review on it can be deleted; on success drop it from the list
-  const handleDelete = async (reviewId: number, discordId: string): Promise<boolean> => {
-    const success = await handleDeleteReviewClick(reviewId, discordId)
-    if (success) {
-      setReviews((prev) => prev.filter((review) => review.id !== reviewId))
-    }
-    return success
-  }
+  const removeReview = React.useCallback((reviewID: number): void => {
+    setReviews((prev) => prev.filter((review) => review.id !== reviewID))
+  }, [])
 
   return (
     <div className='flex flex-col gap-6 w-full'>
@@ -84,9 +77,8 @@ const View: React.FC = (): JSX.Element => {
             <ReviewCard
               key={review.id}
               review={review}
-              handleReportReviewClick={handleReportReviewClick}
-              handleDeleteReviewClick={handleDelete}
-              isAdmin={UserType.Admin} // profile owners can delete any review on their own profile
+              isProfileOwner
+              onRemoved={removeReview}
             />
           ))}
         </div>

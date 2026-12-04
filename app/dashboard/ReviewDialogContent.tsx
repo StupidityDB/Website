@@ -1,34 +1,18 @@
-import { ReviewDialogContentProps } from '@global/functions/interface'
-import { useCurrentUser } from '@global/functions/session'
 import React from 'react'
-import { UserType } from '@global/functions/constants'
 import Avatar from '@global/components/Avatar'
 import BadgeList from '@global/components/BadgeList'
+import { Review } from '@global/functions/interface'
 
-const ReviewDialogContent: React.FC<ReviewDialogContentProps> = ({
-  review,
-  handleReportReviewClick,
-  handleDeleteReviewClick,
-  closeDialog,
-  isAdmin,
-}): JSX.Element => {
-  const currentUser = useCurrentUser()
-  const canDelete = isAdmin === UserType.Admin || currentUser?.ID === review.sender.id
-  const [confirmingDelete, setConfirmingDelete] = React.useState(false)
-  const [deleting, setDeleting] = React.useState(false)
+interface ReviewDialogContentProps {
+  review: Review
+  canReport: boolean
+  canDelete: boolean
+  onReport: () => void
+  onDelete: () => void
+  onClose: () => void
+}
 
-  const onDeleteClick = async (): Promise<void> => {
-    if (!confirmingDelete) {
-      setConfirmingDelete(true)
-      return
-    }
-    setDeleting(true)
-    const success = await handleDeleteReviewClick(review.id, review.sender.discordID)
-    setDeleting(false)
-    setConfirmingDelete(false)
-    if (success) closeDialog()
-  }
-
+const ReviewDialogContent: React.FC<ReviewDialogContentProps> = ({ review, canReport, canDelete, onReport, onDelete, onClose }): JSX.Element => {
   const infoRows: Array<{ label: string, value: React.ReactNode }> = [
     { label: 'Review ID', value: review.id },
     { label: 'Review Date', value: new Date(review.timestamp * 1000).toLocaleString() },
@@ -65,13 +49,9 @@ const ReviewDialogContent: React.FC<ReviewDialogContentProps> = ({
 
       {/* Actions */}
       <div className='flex flex-col-reverse sm:flex-row justify-end gap-2.5'>
-        <button onClick={closeDialog} className='button-secondary text-sm'>Close</button>
-        <button className='button !bg-orange-600 hover:!bg-orange-700 text-sm' onClick={() => handleReportReviewClick(review.id)}>Report</button>
-        {canDelete && (
-          <button className='button-danger text-sm' onClick={onDeleteClick} disabled={deleting}>
-            {deleting ? 'Deleting...' : confirmingDelete ? 'Click again to confirm' : 'Delete'}
-          </button>
-        )}
+        <button type='button' onClick={onClose} className='button-secondary text-sm'>Close</button>
+        {canReport && <button type='button' className='button !bg-orange-600 hover:!bg-orange-700 text-sm' onClick={onReport}>Report</button>}
+        {canDelete && <button type='button' className='button-danger text-sm' onClick={onDelete}>Delete</button>}
       </div>
     </div>
   )

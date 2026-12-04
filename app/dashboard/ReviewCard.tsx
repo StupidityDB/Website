@@ -1,83 +1,60 @@
-import ReviewDialogContent from '@global/app/dashboard/ReviewDialogContent'
-import ConfirmationModal from '@global/app/modals/ConfirmationModal'
-import { Dialog, useDialog } from '@global/components/Dialog'
-import ReviewMessage, { ReviewActionBar, ReviewActionButton } from '@global/components/ReviewMessage'
-import { ReviewCardProps } from '@global/functions/interface'
-import { getToken, useCurrentUser } from '@global/functions/session'
-import { voteReview } from '@global/functions/RDBAPI'
-import { notify } from '@global/functions/showToast'
 import React from 'react'
 import { FaChevronUp, FaChevronDown, FaFlag, FaTrash, FaInfoCircle } from 'react-icons/fa'
+import ReviewDialogContent from '@global/app/dashboard/ReviewDialogContent'
+import { Dialog, useDialog } from '@global/components/Dialog'
+import ReviewMessage, { ReviewActionBar, ReviewActionButton } from '@global/components/ReviewMessage'
 import { UserType } from '@global/functions/constants'
+import { Review } from '@global/functions/interface'
+import { getReviewPermissions } from '@global/functions/reviewPermissions'
+import { useCurrentUser } from '@global/functions/session'
+import { useReviewActions } from '@global/functions/useReviewActions'
 
-const ReviewCard: React.FC<ReviewCardProps> = ({ review, handleReportReviewClick, handleDeleteReviewClick, isAdmin }): JSX.Element => {
+interface ReviewCardProps {
+  review: Review
+  // On /dashboard/me owners can delete any review
+  isProfileOwner?: boolean
+  onRemoved?: (_reviewID: number) => void
+}
+
+const ReviewCard: React.FC<ReviewCardProps> = ({ review, isProfileOwner = false, onRemoved }): JSX.Element => {
   const { isOpen, content, openDialog, closeDialog } = useDialog()
+  const { vote, report, remove, pending } = useReviewActions()
+  const currentUser = useCurrentUser()
+  const { canReport, canDelete } = getReviewPermissions(review, currentUser?.discordID, {
+    isAdmin: currentUser?.type === UserType.Admin,
+    isProfileOwner,
+  })
 
+  // Only tracks votes made on this page
   const [userVote, setUserVote] = React.useState<boolean | undefined>(undefined)
   const [score, setScore] = React.useState(review.score || 0)
-  const [voting, setVoting] = React.useState(false)
-
-  const currentUser = useCurrentUser()
-  const isSender = currentUser?.discordID === review.sender.discordID
-  const canDelete = isAdmin === UserType.Admin || currentUser?.ID === review.sender.id
 
   const handleVote = async (isUpvote: boolean): Promise<void> => {
-    const token = getToken()
-    if (!token) {
-      notify({ message: 'Log in to vote on reviews.', type: 'error' })
-      return
-    }
-    if (voting) return
+    if (!await vote(review.id, isUpvote)) return
+    // Voting the same direction again removes the vote
+    const next = userVote === isUpvote ? undefined : isUpvote
+    const valueOf = (v: boolean | undefined): number => v === undefined ? 0 : v ? 1 : -1
+    setScore((prev) => prev + valueOf(next) - valueOf(userVote))
+    setUserVote(next)
+  }
 
-    setVoting(true)
-    try {
-      const res = await voteReview({ reviewID: review.id, token, isUpvote })
-      if (res && res.success) {
-        // Voting the same direction again removes the vote
-        const next = userVote === isUpvote ? undefined : isUpvote
-        const valueOf = (vote: boolean | undefined): number => vote === undefined ? 0 : vote ? 1 : -1
-        setScore((prev) => prev + valueOf(next) - valueOf(userVote))
-        setUserVote(next)
-      } else {
-        notify({ message: res?.message || 'Vote failed.', type: 'error' })
-      }
-    } finally {
-      setVoting(false)
-    }
+  const handleReport = (): void => { void report(review.id) }
+
+  const handleDelete = async (): Promise<void> => {
+    if (!await remove(review.id, review.sender.discordID)) return
+    closeDialog()
+    onRemoved?.(review.id)
   }
 
   const openInfoDialog = (): void => {
     openDialog(
       <ReviewDialogContent
         review={review}
-        handleReportReviewClick={handleReportReviewClick}
-        handleDeleteReviewClick={handleDeleteReviewClick}
-        closeDialog={closeDialog}
-        isAdmin={isAdmin}
-      />
-    )
-  }
-
-  const openReportDialog = (): void => {
-    openDialog(
-      <ConfirmationModal
-        title='Report Review'
-        message='Report this review for harassment or spam? Our moderators will take a look at it.'
-        submitText='Report'
-        onConfirm={() => { handleReportReviewClick(review.id); closeDialog() }}
-        onCancel={closeDialog}
-      />
-    )
-  }
-
-  const openDeleteDialog = (): void => {
-    openDialog(
-      <ConfirmationModal
-        title='Delete Review'
-        message='This will permanently delete this review. This action cannot be undone.'
-        submitText='Delete'
-        onConfirm={() => { handleDeleteReviewClick(review.id, review.sender.discordID).then(() => closeDialog()) }}
-        onCancel={closeDialog}
+        canReport={canReport}
+        canDelete={canDelete}
+        onReport={handleReport}
+        onDelete={() => { void handleDelete() }}
+        onClose={closeDialog}
       />
     )
   }
@@ -89,8 +66,8 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, handleReportReviewClick
         title='Upvote'
         aria-label='Upvote'
         aria-pressed={userVote === true}
-        disabled={voting}
-        onClick={() => handleVote(true)}
+        disabled={pending}
+        onClick={() => { void handleVote(true) }}
         className={`px-2.5 py-1.5 hover:bg-white/5 transition-colors ${userVote === true ? 'text-green-400' : 'text-slate-400 hover:text-green-400'}`}
       >
         <FaChevronUp size={11} />
@@ -103,8 +80,8 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, handleReportReviewClick
         title='Downvote'
         aria-label='Downvote'
         aria-pressed={userVote === false}
-        disabled={voting}
-        onClick={() => handleVote(false)}
+        disabled={pending}
+        onClick={() => { void handleVote(false) }}
         className={`px-2.5 py-1.5 hover:bg-white/5 transition-colors ${userVote === false ? 'text-red-400' : 'text-slate-400 hover:text-red-400'}`}
       >
         <FaChevronDown size={11} />
@@ -115,8 +92,8 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, handleReportReviewClick
   const actions = (
     <ReviewActionBar className='md:right-16'>
       <ReviewActionButton label='Review details' icon={<FaInfoCircle size={13} />} onClick={openInfoDialog} />
-      {!isSender && <ReviewActionButton label='Report' icon={<FaFlag size={13} />} tone='orange' onClick={openReportDialog} />}
-      {canDelete && <ReviewActionButton label='Delete' icon={<FaTrash size={13} />} tone='red' onClick={openDeleteDialog} />}
+      {canReport && <ReviewActionButton label='Report' icon={<FaFlag size={13} />} tone='orange' disabled={pending} onClick={handleReport} />}
+      {canDelete && <ReviewActionButton label='Delete' icon={<FaTrash size={13} />} tone='red' disabled={pending} onClick={() => { void handleDelete() }} />}
     </ReviewActionBar>
   )
 

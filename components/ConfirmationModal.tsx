@@ -2,7 +2,7 @@ import React from 'react'
 
 interface ConfirmationModalProps {
   title: string
-  message: string | JSX.Element
+  message: React.ReactNode
   onConfirm: () => void
   onCancel?: () => void
   submitText?: string
@@ -18,7 +18,7 @@ export default function ConfirmationModal({ title, message, onConfirm, onCancel,
           </svg>
         </div>
         <div className='min-w-0'>
-          <h3 className='text-base gg-semibold text-white' id='modal-title'>{title}</h3>
+          <h3 className='text-base gg-semibold text-white'>{title}</h3>
           <div className='mt-1.5 text-sm text-slate-300 gg-normal leading-relaxed'>{message}</div>
         </div>
       </div>

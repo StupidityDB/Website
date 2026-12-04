@@ -2,6 +2,7 @@ import React from 'react'
 import { FaThumbsUp, FaThumbsDown, FaFlag, FaTrash } from 'react-icons/fa'
 import ReviewMessage, { ReviewActionBar, ReviewActionButton } from '@global/components/ReviewMessage'
 import { Review } from '@global/functions/interface'
+import { getReviewPermissions } from '@global/functions/reviewPermissions'
 
 interface DiscordMessageProps {
   review: Review
@@ -24,8 +25,7 @@ const DiscordMessage: React.FC<DiscordMessageProps> = ({
   onDelete,
   onReport
 }) => {
-  const isSender = currentUserId === review.sender?.discordID
-  const canDelete = isSender || isProfileOwner || isAdmin
+  const { canReport, canDelete } = getReviewPermissions(review, currentUserId, { isAdmin, isProfileOwner })
   // id 0 is the API's system notice
   const interactive = review.id !== 0
 
@@ -65,7 +65,7 @@ const DiscordMessage: React.FC<DiscordMessageProps> = ({
     <ReviewActionBar className='md:right-4'>
       <ReviewActionButton label='Upvote' icon={<FaThumbsUp size={13} />} tone='green' active={userVote === true} onClick={() => onVote(true)} />
       <ReviewActionButton label='Downvote' icon={<FaThumbsDown size={13} />} tone='red' active={userVote === false} onClick={() => onVote(false)} />
-      {!isSender && currentUserId && (
+      {canReport && currentUserId && (
         <ReviewActionButton label='Report' icon={<FaFlag size={13} />} tone='orange' onClick={onReport} />
       )}
       {canDelete && currentUserId && (
