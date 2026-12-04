@@ -4,7 +4,13 @@ const nextConfig = {
     dirs: ['app', 'components', 'functions'],
   },
   images: {
-    domains: ['cdn.discordapp.com', 'media.discordapp.net'],
+    // Avatars and badges come from many hosts, and Cloudflare Pages doesn't run Next's image optimizer
+    unoptimized: true,
+  },
+  async redirects() {
+    return [
+      { source: '/discord', destination: 'https://discord.com/invite/S5VTuhTgtp', permanent: false },
+    ]
   },
   async headers() {
     return [
@@ -18,6 +24,6 @@ const nextConfig = {
       },
     ]
   },
-};
+}
 
-module.exports = nextConfig;
+module.exports = nextConfig

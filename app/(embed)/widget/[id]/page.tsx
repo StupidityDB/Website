@@ -65,7 +65,6 @@ export default async function WidgetPage({ params, searchParams }: WidgetPagePro
               alt='ReviewDB Logo' 
               fill 
               className='object-contain'
-              unoptimized
             />
           </div>
           <div className='flex flex-col text-left min-w-0'>

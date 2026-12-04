@@ -5,7 +5,6 @@ interface LabelledInputProps {
   placeholder?: string
   inputValue?: string
   multiline?: boolean
-  // eslint-disable-next-line no-unused-vars
   onChange?: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void
 }
 

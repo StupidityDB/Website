@@ -86,7 +86,7 @@ export type ReportReview = ApiResult
 /* toggle props */
 export interface ToggleProps {
   checked?: boolean;
-  onChange?: (isChecked: boolean) => void; // eslint-disable-line no-unused-vars
+  onChange?: (isChecked: boolean) => void;
   label?: string;
   className?: string;
 }

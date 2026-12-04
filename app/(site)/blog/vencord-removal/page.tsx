@@ -1,10 +1,11 @@
-'use client'
-
+import type { Metadata } from 'next'
 import Link from 'next/link'
 
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-const Home = () => {
+export const metadata: Metadata = {
+  title: 'Why ReviewDB was removed from Vencord',
+}
 
+export default function Page(): JSX.Element {
   return (
     <article className='flex flex-col gap-5 w-full max-w-2xl mx-auto pb-4'>
       <h1 className='text-2xl sm:text-3xl gg-bold text-white'>Why ReviewDB was removed from Vencord</h1>
@@ -39,5 +40,3 @@ const Home = () => {
     </article>
   )
 }
-
-export default Home

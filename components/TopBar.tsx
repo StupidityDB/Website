@@ -18,7 +18,8 @@ const navLinks = [
   { href: '/dashboard', label: 'Dashboard' },
   { href: '/download', label: 'Download' },
   { href: '/leaderboard', label: 'Leaderboard' },
-  { href: '/discord', label: 'Discord' },
+  // A redirect to Discord, so a plain link rather than a prefetched route
+  { href: '/discord', label: 'Discord', external: true },
 ]
 
 const TopBar: React.FC = (): JSX.Element => {
@@ -102,7 +103,9 @@ const TopBar: React.FC = (): JSX.Element => {
 
         {/* Desktop navigation */}
         <nav className='hidden md:flex items-center gap-1 ml-4'>
-          {navLinks.map(({ href, label }) => (
+          {navLinks.map(({ href, label, external }) => external ? (
+            <a key={href} href={href} className='navLink'>{label}</a>
+          ) : (
             <Link key={href} href={href} className={`navLink ${isActive(href) ? 'navLinkActive' : ''}`}>
               {label}
             </Link>
@@ -184,7 +187,9 @@ const TopBar: React.FC = (): JSX.Element => {
       {/* Mobile navigation panel */}
       {mobileMenuOpen && (
         <nav className='md:hidden border-t border-white/5 px-4 py-3 flex flex-col gap-1 bg-surface-1/95 backdrop-blur-md animate-fade-in'>
-          {navLinks.map(({ href, label }) => (
+          {navLinks.map(({ href, label, external }) => external ? (
+            <a key={href} href={href} className='navLink py-2.5'>{label}</a>
+          ) : (
             <Link key={href} href={href} className={`navLink py-2.5 ${isActive(href) ? 'navLinkActive' : ''}`}>
               {label}
             </Link>
