@@ -1,91 +1,32 @@
-'use client'
-
-export const runtime = 'edge'
-
-import React from 'react'
-import { useParams } from 'next/navigation'
 import Image from 'next/image'
+import { notFound } from 'next/navigation'
 import { FaComments } from 'react-icons/fa'
-import { getReviews, getUserInfoByID } from '@global/functions/RDBAPI'
-import { Review, UserProfile } from '@global/functions/interface'
 import { DEFAULT_AVATAR, SITE_URL } from '@global/functions/constants'
+import { isDiscordID, loadProfile } from '@global/functions/profileData'
 import Avatar from '@global/components/Avatar'
 import ReviewMessage from '@global/components/ReviewMessage'
 
-const WidgetPage: React.FC = () => {
-  const params = useParams()
-  const discordID = params.id as string
+export const runtime = 'edge'
+export const dynamic = 'force-dynamic'
 
-  // State
-  const [profile, setProfile] = React.useState<UserProfile | null>(null)
-  const [reviews, setReviews] = React.useState<Review[]>([])
-  const [reviewCount, setReviewCount] = React.useState<number>(0)
-  const [loading, setLoading] = React.useState(true)
-  const [scale, setScale] = React.useState<number>(1.0)
+interface WidgetPageProps {
+  params: { id: string }
+  searchParams: { scale?: string }
+}
 
-  const loadData = async (): Promise<void> => {
-    try {
-      setLoading(true)
-      const prof = await getUserInfoByID({ discordID })
-      if (!prof) {
-        setProfile({
-          discordID,
-          username: 'Discord User',
-          profilePhoto: DEFAULT_AVATAR,
-          badges: [],
-          type: 0,
-          optedOut: false
-        })
-      } else {
-        setProfile(prof)
-      }
+export default async function WidgetPage({ params, searchParams }: WidgetPageProps): Promise<JSX.Element> {
+  const discordID = params.id
+  if (!isDiscordID(discordID)) notFound()
 
-      const reviewsRes = await getReviews({ discordID })
-      if (reviewsRes && reviewsRes.success !== false) {
-        const sortedReviews = [...(reviewsRes.reviews || [])].reverse()
-        setReviews(sortedReviews)
-        const count = reviewsRes.reviewCount ?? reviewsRes.review_count ?? sortedReviews.length
-        setReviewCount(count)
-      }
-    } catch (e) {
-      console.error(e)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  React.useEffect(() => {
-    if (discordID) {
-      loadData()
-    }
-  }, [discordID])
-
-  React.useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search)
-      const s = params.get('scale')
-      if (s) {
-        const parsed = parseFloat(s)
-        if (!isNaN(parsed) && parsed > 0) {
-          setScale(parsed)
-        }
-      }
-    }
-  }, [])
-
-  if (loading && !profile) {
-    return (
-      <div className='flex flex-col items-center justify-center h-screen w-full bg-[#313338] text-slate-400 gap-3'>
-        <div className='animate-spin rounded-full h-8 w-8 border-b-2 border-sky-500' />
-        <span className='text-xs gg-normal'>Loading reviews...</span>
-      </div>
-    )
-  }
+  const { profile: found, reviews, reviewCount } = await loadProfile(discordID)
+  const profile = found ?? { discordID, username: 'Discord User', profilePhoto: DEFAULT_AVATAR, badges: [], type: 0, optedOut: false }
+  const parsedScale = parseFloat(searchParams.scale ?? '')
+  const scale = Number.isFinite(parsedScale) ? Math.min(Math.max(parsedScale, 0.5), 2) : 1
 
   return (
     <div 
       className='flex flex-col h-full w-full bg-[#313338] select-none text-slate-100 p-0 m-0 border-none'
-      style={scale !== 1.0 ? { zoom: scale } : {}}
+      style={scale !== 1 ? { zoom: scale } : undefined}
     >
       
       {/* Widget Header Bar */}
@@ -107,7 +48,7 @@ const WidgetPage: React.FC = () => {
             <FaComments size={28} className='text-slate-500 mb-2' />
             <h4 className='text-white font-semibold text-xs gg-semibold'>No reviews yet</h4>
             <p className='text-[10px] mt-1 leading-normal max-w-[180px] gg-normal'>
-              Be the first to review @{profile?.username}! Click the button above.
+              Be the first to review @{profile?.username}! Click the button below.
             </p>
           </div>
         ) : (
@@ -146,5 +87,3 @@ const WidgetPage: React.FC = () => {
     </div>
   )
 }
-
-export default WidgetPage

@@ -3,7 +3,7 @@ import React from 'react'
 import Avatar from '@global/components/Avatar'
 import BadgeList from '@global/components/BadgeList'
 import { ReviewType } from '@global/functions/constants'
-import { formatReviewTimestamp } from '@global/functions/dateUtils'
+import ReviewTime from '@global/components/ReviewTime'
 import { Review } from '@global/functions/interface'
 
 interface ReviewMessageProps {
@@ -51,9 +51,11 @@ export default function ReviewMessage({ review, compact = false, footer, aside, 
             className={compact ? 'gap-0.5 bg-surface-1/30 px-1 py-0.5 rounded' : 'gap-1.5 bg-surface-1/40 px-1.5 py-0.5 rounded-md'}
           />
 
-          <span className={`text-slate-400 gg-normal select-none ${compact ? 'text-[9px] flex-shrink-0' : 'text-xs'}`}>
-            {formatReviewTimestamp(review.timestamp, { dateOnly: compact })}
-          </span>
+          <ReviewTime
+            timestamp={review.timestamp}
+            dateOnly={compact}
+            className={`text-slate-400 gg-normal select-none ${compact ? 'text-[9px] flex-shrink-0' : 'text-xs'}`}
+          />
         </div>
 
         <p className={`text-[#dbdee1] break-words gg-normal whitespace-pre-wrap mt-0.5 ${compact ? 'text-xs leading-normal' : 'text-[15px] leading-relaxed pr-1'}`}>
