@@ -79,8 +79,8 @@ const ReportsPage = (): JSX.Element => {
     if (completed.length !== targets.length) notify({ message: `${targets.length - completed.length} selected review actions failed.`, type: 'error' })
   }
 
-  return <main className='flex-1 max-w-5xl w-full mx-auto p-4 sm:p-6'>
-    <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6'><div><h1 className='text-2xl gg-bold text-white'>Reports queue</h1><p className='text-sm text-slate-400 mt-1'>Recent reports, newest first.</p></div><Link href='/dashboard/moderation' className='link text-sm'>Moderation home</Link></div>
+  return <>
+    <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6'><div><h1 className='text-2xl gg-bold text-white'>Reports queue</h1><p className='text-sm text-slate-400 mt-1'>Recent reports, newest first.</p></div></div>
     {reports.length > 0 && <div className='flex items-center gap-2 mb-3 text-sm text-slate-400'><input type='checkbox' checked={selected.length === reports.length} onChange={toggleAll} aria-label='Select all reports on this page' className='h-4 w-4 accent-blurple' />Select all on this page</div>}
     {selected.length > 0 && <div className='card px-4 py-3 mb-3 flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2'><span className='text-sm text-slate-300 sm:mr-auto'>{selected.length} selected</span><button onClick={() => { void dismiss(selected) }} className='w-full sm:w-auto px-3 py-2 rounded text-sm bg-slate-700 hover:bg-slate-600 text-white'>Dismiss</button><button onClick={() => { void applyBulkAction('delete') }} className='w-full sm:w-auto px-3 py-2 rounded text-sm bg-red-700 hover:bg-red-600 text-white'>Delete reviews</button><div className='flex gap-2 w-full sm:w-auto'><select value={bulkBanDays} onChange={event => setBulkBanDays(Number(event.target.value) as 1 | 3 | 7 | 30)} className='flex-1 sm:flex-none bg-surface-2 border border-white/10 rounded px-2 py-2 text-sm text-slate-200' aria-label='Bulk ban duration'><option value={1}>1 day</option><option value={3}>3 days</option><option value={7}>1 week</option><option value={30}>1 month</option></select><button onClick={() => { void applyBulkAction('deleteAndBan') }} className='flex-1 sm:flex-none px-3 py-2 rounded text-sm bg-red-600 hover:bg-red-500 text-white'>Delete + ban</button></div></div>}
     <section className='card overflow-hidden'>
@@ -100,7 +100,7 @@ const ReportsPage = (): JSX.Element => {
       </article>)}
     </section>
     <div className='flex items-center justify-between gap-2 mt-4'><button disabled={page === 0 || loading} onClick={() => setPage(value => value - 1)} className='button-secondary px-3'><FaChevronLeft /><span className='hidden sm:inline'>Previous</span></button><span className='text-sm text-slate-400 text-center'>Page {page + 1}</span><button disabled={reports.length < PAGE_SIZE || loading} onClick={() => setPage(value => value + 1)} className='button-secondary px-3'><span className='hidden sm:inline'>Next</span><FaChevronRight /></button></div>
-  </main>
+  </>
 }
 
 export default ReportsPage
