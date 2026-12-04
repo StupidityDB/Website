@@ -1,7 +1,7 @@
 'use client'
 
-import LoadingSkeleton from '@global/app/LoadingSkeleton'
-import LoginFields from '@global/app/dashboard/LoginFields'
+import LoadingSkeleton from '@global/components/LoadingSkeleton'
+import LoginFields from '@global/components/dashboard/LoginFields'
 import { useToken } from '@global/functions/session'
 import { useHydrated } from '@global/functions/useHydrated'
 

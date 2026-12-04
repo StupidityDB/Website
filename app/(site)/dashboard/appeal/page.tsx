@@ -1,6 +1,6 @@
 'use client'
 
-import LoginFields from '@global/app/dashboard/LoginFields'
+import LoginFields from '@global/components/dashboard/LoginFields'
 import { useConfirm } from '@global/components/ConfirmProvider'
 import LabelledInput from '@global/components/LabelledInput'
 import { submitRDBAppeal } from '@global/functions/RDBAPI'

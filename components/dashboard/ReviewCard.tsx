@@ -1,6 +1,6 @@
 import React from 'react'
 import { FaChevronUp, FaChevronDown, FaFlag, FaTrash, FaInfoCircle } from 'react-icons/fa'
-import ReviewDialogContent from '@global/app/dashboard/ReviewDialogContent'
+import ReviewDialogContent from '@global/components/dashboard/ReviewDialogContent'
 import { Dialog, useDialog } from '@global/components/Dialog'
 import ReviewMessage, { ReviewActionBar, ReviewActionButton } from '@global/components/ReviewMessage'
 import { UserType } from '@global/functions/constants'

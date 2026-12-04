@@ -3,13 +3,13 @@ import React from 'react'
 import { FaExternalLinkAlt } from 'react-icons/fa'
 import { AiOutlineLoading3Quarters } from 'react-icons/ai'
 
-import ReviewCard from '@global/app/dashboard/ReviewCard'
+import ReviewCard from '@global/components/dashboard/ReviewCard'
 import { getReviews } from '@global/functions/RDBAPI'
 import { useCurrentUser } from '@global/functions/session'
 import { Review } from '@global/functions/interface'
 import Avatar from '@global/components/Avatar'
 
-const View: React.FC = (): JSX.Element => {
+const MyReviews: React.FC = (): JSX.Element => {
   const user = useCurrentUser()
   const [reviews, setReviews] = React.useState<Review[]>([])
   const [loading, setLoading] = React.useState(true)
@@ -86,4 +86,4 @@ const View: React.FC = (): JSX.Element => {
   )
 }
 
-export default View
+export default MyReviews

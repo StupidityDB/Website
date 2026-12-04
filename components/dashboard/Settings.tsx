@@ -1,4 +1,4 @@
-import Toggle from '@global/app/dashboard/settings/Toggle'
+import Toggle from '@global/components/dashboard/Toggle'
 import { getRDBSettings, setRDBSettings } from '@global/functions/RDBAPI'
 import type { Settings } from '@global/functions/interface'
 import { useToken } from '@global/functions/session'

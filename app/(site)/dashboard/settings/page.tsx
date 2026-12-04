@@ -1,6 +1,6 @@
 'use client'
 
-import Settings from '@global/app/dashboard/settings/Settings'
+import Settings from '@global/components/dashboard/Settings'
 
 export default function Page(): JSX.Element {
   return <Settings />
