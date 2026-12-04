@@ -4,19 +4,19 @@ export const runtime = 'edge'
 
 import React from 'react'
 import { useParams } from 'next/navigation'
-import Image from 'next/image'
 import { ToastContainer } from 'react-toastify'
 import { FaDiscord, FaPaperPlane, FaCode, FaCheck, FaExclamationTriangle } from 'react-icons/fa'
 import 'react-toastify/dist/ReactToastify.css'
 
 import { getToken, useCurrentUser, useToken } from '@global/functions/session'
 import { getReviews, getUserInfoByID, addReview, deleteReview, reportReview, voteReview, getReviewVotes } from '@global/functions/RDBAPI'
-import { Badge, Review, UserProfile } from '@global/functions/interface'
+import { Review, UserProfile } from '@global/functions/interface'
 import { notify } from '@global/functions/showToast'
-import { safeExternalUrl } from '@global/functions/urlUtils'
 import DiscordMessage from '@global/components/DiscordMessage'
 import LoadingSkeleton from '@global/app/LoadingSkeleton'
 import { DEFAULT_AVATAR, DISCORD_LOGIN_URL, SITE_URL, UserType } from '@global/functions/constants'
+import Avatar from '@global/components/Avatar'
+import BadgeList from '@global/components/BadgeList'
 
 const ProfilePage: React.FC = () => {
   const params = useParams()
@@ -246,15 +246,7 @@ const ProfilePage: React.FC = () => {
           
           {/* Avatar Area */}
           <div className='px-4 pb-4 relative flex flex-col'>
-            <div className='relative w-[80px] h-[80px] rounded-full overflow-hidden border-[6px] border-[#1e1f22] -mt-10 mb-2 bg-[#2b2d31]'>
-              <Image 
-                src={profile?.profilePhoto || DEFAULT_AVATAR}
-                alt={`${profile?.username || 'User'}'s avatar`}
-                fill
-                className='object-cover'
-                unoptimized
-              />
-            </div>
+            <Avatar src={profile?.profilePhoto} alt={`${profile?.username || 'User'}'s avatar`} size={80} className='border-[6px] border-[#1e1f22] -mt-10 mb-2 bg-[#2b2d31]' />
 
             {/* Profile Info */}
             <h2 className='text-xl font-bold text-white tracking-wide gg-bold flex items-center gap-2'>
@@ -263,28 +255,7 @@ const ProfilePage: React.FC = () => {
             <span className='text-xs text-slate-400 font-mono select-all mt-0.5'>@{profile?.discordID}</span>
 
             {/* Badges display on card */}
-            {profile?.badges && profile.badges.length > 0 && (
-              <div className='flex flex-wrap gap-1.5 mt-3 bg-[#111214] p-2 rounded-lg border border-slate-800/40'>
-                {profile.badges.map((badge: Badge, idx: number) => (
-                  <a
-                    key={badge.icon + idx}
-                    href={safeExternalUrl(badge.redirectURL)}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    className='relative w-6 h-6 hover:scale-110 transition-transform'
-                    title={badge.description || badge.name}
-                  >
-                    <Image
-                      src={badge.icon}
-                      alt={badge.name}
-                      fill
-                      className='object-contain'
-                      unoptimized
-                    />
-                  </a>
-                ))}
-              </div>
-            )}
+            <BadgeList badges={profile?.badges} size={24} className='flex-wrap gap-1.5 mt-3 bg-[#111214] p-2 rounded-lg border border-slate-800/40' />
 
             {/* Premium details block */}
             <div className='border-t border-slate-800 my-4 pt-4 flex flex-col gap-2.5 text-xs text-slate-300 gg-normal'>

@@ -1,8 +1,6 @@
-import React from 'react'
 import { getLeaderboard } from '@global/functions/RDBAPI'
-import { DEFAULT_AVATAR } from '@global/functions/constants'
-import Image from 'next/image'
 import Link from 'next/link'
+import Avatar from '@global/components/Avatar'
 
 const rankStyles: Record<number, string> = {
   0: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30',
@@ -34,7 +32,7 @@ export default async function Leaderboard(): Promise<JSX.Element> {
               <span className={`flex items-center justify-center w-9 h-9 rounded-lg border text-sm gg-bold tabular-nums flex-shrink-0 ${rankStyles[index] ?? 'bg-surface-0/60 text-slate-400 border-white/5'}`}>
                 {index + 1}
               </span>
-              <Image src={user.avatar_url || DEFAULT_AVATAR} className='rounded-full flex-shrink-0' width={44} height={44} alt={`Profile photo of ${user.username}`} unoptimized />
+              <Avatar src={user.avatar_url} alt={`Profile photo of ${user.username}`} size={44} />
               <span className='text-sm sm:text-base gg-semibold text-slate-100 truncate flex-1'>{user.username}</span>
               <span className='flex flex-col items-end flex-shrink-0'>
                 <span className='text-base sm:text-lg gg-bold text-white tabular-nums'>{user.review_count}</span>

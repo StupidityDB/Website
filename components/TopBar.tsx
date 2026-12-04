@@ -10,7 +10,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 import { usePathname } from 'next/navigation'
-import { DEFAULT_AVATAR, DISCORD_LOGIN_URL, UserType } from '@global/functions/constants'
+import { DISCORD_LOGIN_URL, UserType } from '@global/functions/constants'
+import Avatar from '@global/components/Avatar'
 
 const navLinks = [
   { href: '/dashboard', label: 'Dashboard' },
@@ -124,7 +125,7 @@ const TopBar: React.FC = (): JSX.Element => {
                   <span className='text-sm gg-semibold text-slate-100'>{user.username || 'username'}</span>
                   <span className='text-xs gg-normal'>{getUserRole(user.type)}</span>
                 </div>
-                <Image src={user.profilePhoto || DEFAULT_AVATAR} alt='User Avatar' width={36} height={36} className='rounded-full' draggable='false' />
+                <Avatar src={user.profilePhoto} alt='User Avatar' size={36} />
               </button>
 
               {dropdownVisible && (

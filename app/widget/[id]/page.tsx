@@ -9,6 +9,8 @@ import { FaComments } from 'react-icons/fa'
 import { getReviews, getUserInfoByID } from '@global/functions/RDBAPI'
 import { Review, UserProfile } from '@global/functions/interface'
 import { DEFAULT_AVATAR, SITE_URL } from '@global/functions/constants'
+import Avatar from '@global/components/Avatar'
+import ReviewMessage from '@global/components/ReviewMessage'
 
 const WidgetPage: React.FC = () => {
   const params = useParams()
@@ -71,23 +73,6 @@ const WidgetPage: React.FC = () => {
     }
   }, [])
 
-  const formatDiscordTimestamp = (timestampSeconds: number): string => {
-    const date = new Date(timestampSeconds * 1000)
-    const now = new Date()
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000)
-
-    const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-
-    if (date.getTime() >= today.getTime()) {
-      return `Today at ${timeStr}`
-    } else if (date.getTime() >= yesterday.getTime()) {
-      return `Yesterday at ${timeStr}`
-    } else {
-      return `${date.toLocaleDateString()}`
-    }
-  }
-
   if (loading && !profile) {
     return (
       <div className='flex flex-col items-center justify-center h-screen w-full bg-[#313338] text-slate-400 gap-3'>
@@ -106,15 +91,7 @@ const WidgetPage: React.FC = () => {
       {/* Widget Header Bar */}
       <div className='h-12 border-b border-[#1f2023] px-3 flex items-center justify-between bg-[#2b2d31] flex-shrink-0 z-10 shadow-sm'>
         <div className='flex items-center gap-2 min-w-0'>
-          <div className='relative w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-[#35393e]'>
-            <Image 
-              src={profile?.profilePhoto || DEFAULT_AVATAR}
-              alt='Profile Avatar'
-              fill
-              className='object-cover'
-              unoptimized
-            />
-          </div>
+          <Avatar src={profile?.profilePhoto} alt='Profile Avatar' size={28} className='bg-[#35393e]' />
           <span className='font-bold text-sm text-white truncate gg-bold'>@{profile?.username}</span>
           <span className='text-[10px] bg-[#383a40] text-slate-300 px-1.5 py-0.5 rounded-full font-mono flex-shrink-0'>
             {reviewCount} reviews
@@ -134,53 +111,7 @@ const WidgetPage: React.FC = () => {
             </p>
           </div>
         ) : (
-          reviews.map((rev) => (
-            <div key={rev.id} className='flex items-start gap-2.5 px-3 py-1.5 hover:bg-[#2e3035]/30 rounded-md transition-colors w-full'>
-              {/* Sender Avatar */}
-              <div className='relative flex-shrink-0 w-7 h-7 rounded-full overflow-hidden select-none bg-[#35393e]'>
-                <Image
-                  src={rev.sender?.profilePhoto || DEFAULT_AVATAR}
-                  alt='Avatar'
-                  fill
-                  className='object-cover'
-                  unoptimized
-                />
-              </div>
-
-              {/* Message Details */}
-              <div className='flex-1 flex flex-col min-w-0'>
-                <div className='flex items-center gap-1.5'>
-                  <span className='text-xs font-semibold text-white truncate max-w-[120px] gg-semibold'>
-                    {rev.sender?.username || 'Unknown'}
-                  </span>
-                  
-                  {/* Badges */}
-                  {rev.sender?.badges && rev.sender.badges.length > 0 && (
-                    <div className='flex items-center gap-0.5 bg-[#1e1f22]/30 px-1 py-0.5 rounded'>
-                      {rev.sender.badges.slice(0, 2).map((badge, idx) => (
-                        <Image
-                          key={badge.icon + idx}
-                          src={badge.icon}
-                          alt={badge.name}
-                          width={10}
-                          height={10}
-                          className='object-contain'
-                          unoptimized
-                        />
-                      ))}
-                    </div>
-                  )}
-
-                  <span className='text-[9px] text-slate-400 gg-normal select-none flex-shrink-0'>
-                    {formatDiscordTimestamp(rev.timestamp)}
-                  </span>
-                </div>
-                <div className='text-xs text-[#dbdee1] break-words gg-normal whitespace-pre-wrap mt-0.5 leading-normal'>
-                  {rev.comment}
-                </div>
-              </div>
-            </div>
-          ))
+          reviews.map((rev) => <ReviewMessage key={rev.id} review={rev} compact />)
         )}
       </div>
 

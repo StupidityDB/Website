@@ -16,3 +16,11 @@ export const UserType = {
   Moderator: 2,
 } as const
 export type UserType = (typeof UserType)[keyof typeof UserType]
+
+export const ReviewType = {
+  User: 0,
+  Server: 1,
+  Support: 2,
+  System: 3,
+} as const
+export type ReviewType = (typeof ReviewType)[keyof typeof ReviewType]

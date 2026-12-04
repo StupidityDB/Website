@@ -1,8 +1,9 @@
 import { ReviewDialogContentProps } from '@global/functions/interface'
 import { useCurrentUser } from '@global/functions/session'
-import Image from 'next/image'
 import React from 'react'
-import { DEFAULT_AVATAR, UserType } from '@global/functions/constants'
+import { UserType } from '@global/functions/constants'
+import Avatar from '@global/components/Avatar'
+import BadgeList from '@global/components/BadgeList'
 
 const ReviewDialogContent: React.FC<ReviewDialogContentProps> = ({
   review,
@@ -40,16 +41,10 @@ const ReviewDialogContent: React.FC<ReviewDialogContentProps> = ({
     <div className='flex flex-col gap-5'>
       {/* Sender */}
       <div className='flex gap-3.5 items-center min-w-0'>
-        <Image src={review.sender.profilePhoto || DEFAULT_AVATAR} alt='User Avatar' width={48} height={48} className='rounded-full flex-shrink-0' draggable='false' unoptimized />
+        <Avatar src={review.sender.profilePhoto} alt='User Avatar' size={48} />
         <div className='flex flex-col min-w-0'>
           <span className='text-lg gg-semibold text-white truncate'>{review.sender.username}</span>
-          {review.sender.badges && review.sender.badges.length > 0 && (
-            <div className='flex flex-wrap gap-1.5 mt-1'>
-              {review.sender.badges.map(badge => (
-                <Image key={badge.icon} src={badge.icon} width={18} height={18} title={badge.description || badge.name} alt={badge.name || 'Badge'} unoptimized />
-              ))}
-            </div>
-          )}
+          <BadgeList badges={review.sender.badges} size={18} className='flex-wrap gap-1.5 mt-1' />
         </div>
       </div>
 

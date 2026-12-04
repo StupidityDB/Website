@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 import { FaExternalLinkAlt } from 'react-icons/fa'
@@ -11,7 +10,8 @@ import { handleDeleteReviewClick, handleReportReviewClick } from '@global/app/da
 import { getReviews } from '@global/functions/RDBAPI'
 import { useCurrentUser } from '@global/functions/session'
 import { Review } from '@global/functions/interface'
-import { DEFAULT_AVATAR, UserType } from '@global/functions/constants'
+import { UserType } from '@global/functions/constants'
+import Avatar from '@global/components/Avatar'
 
 const View: React.FC = (): JSX.Element => {
   const user = useCurrentUser()
@@ -50,7 +50,7 @@ const View: React.FC = (): JSX.Element => {
       {/* Profile header */}
       <div className='flex flex-col sm:flex-row sm:items-center gap-4 sm:justify-between'>
         <div className='flex items-center gap-4 min-w-0'>
-          <Image src={user?.profilePhoto || DEFAULT_AVATAR} alt='Your avatar' width={52} height={52} className='rounded-full flex-shrink-0' draggable='false' unoptimized />
+          <Avatar src={user?.profilePhoto} alt='Your avatar' size={52} />
           <div className='flex flex-col min-w-0'>
             <h1 className='text-xl sm:text-2xl gg-bold text-white truncate'>Reviews on my profile</h1>
             <p className='text-sm text-slate-400 gg-normal'>
