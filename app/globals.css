@@ -48,14 +48,6 @@
   font-family: 'gg sans', system-ui, sans-serif;
   font-weight: 400;
 }
-.gg-medium {
-  font-family: 'gg sans', system-ui, sans-serif;
-  font-weight: 500;
-}
-.gg-italic {
-  font-family: 'gg sans', system-ui, sans-serif;
-  font-style: italic;
-}
 .gg-semibold {
   font-family: 'gg sans', system-ui, sans-serif;
   font-weight: 600;
@@ -79,19 +71,6 @@
 @layer components {
   .card {
     @apply bg-surface-2 border border-white/5 rounded-xl shadow-lg;
-  }
-
-  /* Legacy alias, kept for anything still using it */
-  .sectionBackground {
-    @apply bg-surface-2 border border-white/5 backdrop-blur-sm;
-  }
-
-  .headerText {
-    @apply lg:text-3xl text-2xl font-semibold text-white;
-  }
-
-  .metricsText {
-    @apply flex justify-around items-center w-full text-2xl text-slate-200;
   }
 
   .input {
