@@ -120,6 +120,7 @@ const UserModerationPage = (): JSX.Element => {
                       void removeReview(review)
                     }}
                     className='p-2 text-red-400 hover:bg-red-500/10 rounded self-start flex-shrink-0'
+                    aria-label='Delete review'
                   >
                     <FaTrash />
                   </button>

@@ -16,7 +16,7 @@ const MetricsDisplay: React.FC<MetricsDisplayProps> = ({ reviewCount, userCount 
           <span className='text-3xl sm:text-4xl text-white font-bold tabular-nums'>
             {numberWithCommas({ x: value })}
           </span>
-          <span className='text-sm text-slate-500 font-normal'>{label}</span>
+          <span className='text-sm text-slate-400 font-normal'>{label}</span>
         </div>
       ))}
     </div>

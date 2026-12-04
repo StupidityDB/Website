@@ -114,17 +114,17 @@ const Dashboard: React.FC = (): JSX.Element => {
           /* Empty / Initial State */
           <div className='flex-1 flex flex-col items-center justify-center text-center gap-2 p-8 select-none'>
             <h3 className='text-slate-200 text-base font-semibold'>Search for a user</h3>
-            <p className='text-slate-500 text-sm font-normal max-w-sm leading-relaxed'>
+            <p className='text-slate-400 text-sm font-normal max-w-sm leading-relaxed'>
               Look up a Discord user by their ID to see the reviews on their profile
               {admin === UserType.Admin ? ', or search review contents' : ''}.
             </p>
-            <span className='text-xs text-slate-600 font-mono mt-1.5'>e.g. 915703782174752809</span>
+            <span className='text-xs text-slate-400 font-mono mt-1.5'>e.g. 915703782174752809</span>
           </div>
         ) : (
           /* Result feed, Discord message style */
           <div className='flex-grow min-h-0 flex flex-col gap-3'>
             <div className='flex items-center gap-2 text-xs text-slate-400 font-semibold uppercase tracking-wider mb-1 select-none flex-shrink-0'>
-              <FaListUl size={12} className='text-slate-500' />
+              <FaListUl size={12} className='text-slate-400' />
               <span>Search Results</span>
               <span className='bg-surface-1/80 border border-slate-800/40 text-message px-2 py-0.5 rounded-full text-[10px]'>
                 {reviews.length} items

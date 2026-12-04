@@ -38,7 +38,7 @@ export default async function Leaderboard(): Promise<JSX.Element> {
               <span className='text-sm sm:text-base font-semibold text-slate-100 truncate flex-1'>{user.username}</span>
               <span className='flex flex-col items-end flex-shrink-0'>
                 <span className='text-base sm:text-lg font-bold text-white tabular-nums'>{user.review_count}</span>
-                <span className='text-[11px] uppercase tracking-wider text-slate-500 font-semibold'>received</span>
+                <span className='text-[11px] uppercase tracking-wider text-slate-400 font-semibold'>received</span>
               </span>
             </Link>
           </li>

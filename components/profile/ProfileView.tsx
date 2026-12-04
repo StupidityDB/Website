@@ -126,7 +126,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ discordID, profile, initialRe
   }
 
   const handleCopyWidget = (): void => {
-    const code = `<iframe src="${SITE_URL}/widget/${discordID}" width="100%" height="450" frameborder="0" style="border:none;border-radius:12px;"></iframe>`
+    const code = `<iframe src="${SITE_URL}/widget/${discordID}" title="ReviewDB reviews" width="100%" height="450" loading="lazy" style="border:none;border-radius:12px;"></iframe>`
     if (!navigator.clipboard) {
       notify({ message: 'Copying is not available here.', type: 'error' })
       return
@@ -327,6 +327,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({ discordID, profile, initialRe
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 onKeyDown={handleKeyDown}
+                aria-label={`Review for ${profile?.username}`}
                 placeholder={`Send a review to @${profile?.username}... (Press Enter to send, Shift+Enter for newline)`}
                 rows={1}
                 maxLength={1000}
@@ -334,10 +335,11 @@ const ProfileView: React.FC<ProfileViewProps> = ({ discordID, profile, initialRe
               />
               <div className='flex items-center gap-2 ml-2'>
                 {comment.length > 800 && (
-                  <span className='text-xs text-slate-500 font-semibold'>{comment.length}/1000</span>
+                  <span className='text-xs text-slate-400 font-semibold'>{comment.length}/1000</span>
                 )}
                 <button
                   type='submit'
+                  aria-label='Send review'
                   disabled={submitting || !comment.trim()}
                   className='p-2 bg-blurple hover:bg-blurple-dark disabled:bg-slate-600 text-white rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed shadow-md'
                 >

@@ -83,14 +83,6 @@ export type DeleteReview = ApiResult
 /* reporting reviews */
 export type ReportReview = ApiResult
 
-/* toggle props */
-export interface ToggleProps {
-  checked?: boolean
-  onChange?: (isChecked: boolean) => void
-  label?: string
-  className?: string
-}
-
 /* notify props */
 export interface ToastOptions {
   type?: 'info' | 'success' | 'warning' | 'error'

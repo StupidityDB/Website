@@ -260,7 +260,7 @@ const ReportsPage = (): JSX.Element => {
                     >
                       {report.review.sender.username || 'Deleted user'}
                     </Link>
-                    <span className='text-xs text-slate-500'>
+                    <span className='text-xs text-slate-400'>
                       reported {new Date(report.timestamp).toLocaleString()}
                     </span>
                   </div>

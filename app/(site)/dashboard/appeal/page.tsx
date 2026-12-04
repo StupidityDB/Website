@@ -75,6 +75,7 @@ const Home = (): JSX.Element => {
         <div className='card flex flex-col gap-5 p-5 sm:p-6'>
           <LabelledInput
             multiline
+            required
             label='Why do you think you should be unbanned?'
             placeholder='Write a reason'
             onChange={(e) => setAppealText(e.target.value)}

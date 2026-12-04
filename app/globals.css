@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+@media (prefers-reduced-motion: reduce) {
+  /* Spinners keep turning so loading stays visible */
+  *:not(.animate-spin),
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 @layer base {
   html {
     @apply bg-surface-1 text-slate-100;
@@ -26,6 +37,10 @@
   .input:disabled,
   .input[disabled] {
     @apply bg-surface-2 text-slate-400 cursor-not-allowed;
+  }
+
+  .input[readonly] {
+    @apply bg-surface-2 text-slate-400;
   }
 
   .button {

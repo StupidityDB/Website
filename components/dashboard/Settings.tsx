@@ -62,7 +62,7 @@ const Settings: React.FC = (): JSX.Element => {
                   When disabled, your profile is opted out and nobody can leave new reviews on it.
                 </span>
               </div>
-              <Toggle onChange={setChecked} checked={checked} />
+              <Toggle onChange={setChecked} checked={checked} label='Let people review me' hideLabel />
             </div>
             <div className='flex justify-end p-4'>
               <button className='button text-sm' onClick={saveSettings} disabled={saving}>

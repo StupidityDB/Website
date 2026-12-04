@@ -20,7 +20,7 @@ const Introduction: React.FC = (): JSX.Element => (
       </Link>
     </div>
 
-    <p className='text-sm text-slate-500 font-normal'>Available for Vencord, Aliucord, BetterDiscord and more.</p>
+    <p className='text-sm text-slate-400 font-normal'>Available for Vencord, Aliucord, BetterDiscord and more.</p>
   </div>
 )
 

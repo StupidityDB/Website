@@ -62,9 +62,15 @@ const TopBar: React.FC = (): JSX.Element => {
       }
     }
 
+    const handleEscape = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') setDropdownVisible(false)
+    }
+
     document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('keydown', handleEscape)
     return () => {
       document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleEscape)
     }
   }, [])
 
@@ -88,8 +94,10 @@ const TopBar: React.FC = (): JSX.Element => {
     }
   }
 
+  // Dashboard stays unlit on moderation pages, which have their own link
   const isActive = (href: string): boolean =>
-    href === '/dashboard' ? pathname === '/dashboard' || pathname === '/' : pathname.startsWith(href)
+    pathname === href ||
+    (pathname.startsWith(`${href}/`) && !(href === '/dashboard' && pathname.startsWith('/dashboard/moderation')))
 
   const canModerate = user?.type === UserType.Admin
 
@@ -112,7 +120,12 @@ const TopBar: React.FC = (): JSX.Element => {
                 {label}
               </a>
             ) : (
-              <Link key={href} href={href} className={`navLink ${isActive(href) ? 'navLinkActive' : ''}`}>
+              <Link
+                key={href}
+                href={href}
+                aria-current={isActive(href) ? 'page' : undefined}
+                className={`navLink ${isActive(href) ? 'navLinkActive' : ''}`}
+              >
                 {label}
               </Link>
             ),
@@ -121,6 +134,7 @@ const TopBar: React.FC = (): JSX.Element => {
             <Link
               href='/dashboard/moderation'
               className={`navLink ${isActive('/dashboard/moderation') ? 'navLinkActive' : ''}`}
+              aria-current={isActive('/dashboard/moderation') ? 'page' : undefined}
             >
               Moderation
             </Link>
@@ -133,6 +147,9 @@ const TopBar: React.FC = (): JSX.Element => {
             <div className='relative' ref={dropdownRef}>
               <button
                 onClick={() => setDropdownVisible((v) => !v)}
+                aria-haspopup='menu'
+                aria-expanded={dropdownVisible}
+                aria-label='Account menu'
                 className='flex items-center gap-2.5 pl-3 pr-2 py-1.5 rounded-lg hover:bg-white/5 transition-colors'
               >
                 <div className='hidden sm:flex flex-col text-right leading-tight'>
@@ -187,7 +204,7 @@ const TopBar: React.FC = (): JSX.Element => {
             </div>
           ) : (
             <div className='flex items-center gap-3 select-none'>
-              <span className='hidden lg:block text-slate-500 text-xs font-normal italic font-sans-italic'>
+              <span className='hidden lg:block text-slate-400 text-xs font-normal italic font-sans-italic'>
                 No brain wrinkles?
               </span>
               <DiscordLoginButton label='Login' className='text-sm' />
@@ -215,7 +232,12 @@ const TopBar: React.FC = (): JSX.Element => {
                 {label}
               </a>
             ) : (
-              <Link key={href} href={href} className={`navLink py-2.5 ${isActive(href) ? 'navLinkActive' : ''}`}>
+              <Link
+                key={href}
+                href={href}
+                aria-current={isActive(href) ? 'page' : undefined}
+                className={`navLink py-2.5 ${isActive(href) ? 'navLinkActive' : ''}`}
+              >
                 {label}
               </Link>
             ),
