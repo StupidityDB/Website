@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import React from 'react'
 import { FaFlag, FaIdBadge, FaSearch, FaShieldAlt } from 'react-icons/fa'
 import { getCookieItem } from '@global/functions/cookieUtils'
+import { UserType } from '@global/functions/constants'
 
 const ModerationHome = (): JSX.Element => {
   const router = useRouter()
@@ -12,7 +13,7 @@ const ModerationHome = (): JSX.Element => {
   const [authorized, setAuthorized] = React.useState(false)
 
   React.useEffect(() => {
-    setAuthorized(JSON.parse(getCookieItem({ key: 'rdbUserInfo', defaultValue: '{}' })).type === 1)
+    setAuthorized(JSON.parse(getCookieItem({ key: 'rdbUserInfo', defaultValue: '{}' })).type === UserType.Admin)
   }, [])
 
   if (!authorized) return <div className='p-8 text-slate-300'>This page is only available to ReviewDB administrators.</div>

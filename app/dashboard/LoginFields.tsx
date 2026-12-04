@@ -2,6 +2,7 @@
 
 import React from 'react'
 import { FaDiscord } from 'react-icons/fa'
+import { DISCORD_LOGIN_URL } from '@global/functions/constants'
 
 const LoginFields: React.FC = (): JSX.Element => {
   return (
@@ -11,7 +12,7 @@ const LoginFields: React.FC = (): JSX.Element => {
         Leave reviews on Discord profiles and let everyone see them! To manage reviews and start posting, log in with your Discord account.
       </p>
       <a
-        href='https://discord.com/api/oauth2/authorize?client_id=915703782174752809&redirect_uri=https%3A%2F%2Fmanti.vendicated.dev%2Fapi%2Freviewdb%2Fauthweb&response_type=code&scope=identify'
+        href={DISCORD_LOGIN_URL}
         className='button !px-7 !py-3 text-base'
       >
         <FaDiscord className='text-2xl' />

@@ -25,7 +25,7 @@ function GithubAuth(): JSX.Element{
 
 
   oauthGithub({ token: token, code: code }).then((res) => {
-    if (res.status === 200) {
+    if (res.success) {
       setState('Linked successfully, redirecting...')
 
       setTimeout(() => {

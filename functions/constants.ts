@@ -1,0 +1,15 @@
+
+export const API_BASE_URL = 'https://manti.vendicated.dev'
+export const SITE_URL = 'https://reviewdb.mantikafasi.dev'
+
+export const DISCORD_LOGIN_URL = 'https://discord.com/api/oauth2/authorize?client_id=915703782174752809&redirect_uri=https%3A%2F%2Fmanti.vendicated.dev%2Fapi%2Freviewdb%2Fauthweb&response_type=code&scope=identify'
+
+export const DEFAULT_AVATAR = '/defaultAvatar.png'
+
+export const UserType = {
+  Banned: -1,
+  User: 0,
+  Admin: 1,
+  Moderator: 2,
+} as const
+export type UserType = (typeof UserType)[keyof typeof UserType]

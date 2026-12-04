@@ -8,6 +8,7 @@ import { handleClick } from '@global/app/dashboard/dashboardUtils/handleClick'
 import useAdminState from '@global/app/dashboard/dashboardUtils/useAdminState'
 import useInputValueState from '@global/app/dashboard/dashboardUtils/useInputValueState'
 import { getQueryParameterValue } from '@global/functions/paramUtils'
+import { UserType } from '@global/functions/constants'
 
 const Dashboard: React.FC = (): JSX.Element => {
   const admin = useAdminState()
@@ -82,7 +83,7 @@ const Dashboard: React.FC = (): JSX.Element => {
             className='w-full pl-10 pr-4 py-2.5 bg-[#1e1f22] text-[#dbdee1] placeholder-[#80848e] rounded-lg border border-slate-800/60 focus:border-[#5865F2] outline-none focus:ring-2 focus:ring-[#5865F2]/45 transition-all gg-normal text-sm' 
             onChange={handleChange} 
             onKeyDown={handleKeyDown} 
-            placeholder={admin == 1 ? 'Enter Discord ID or review comment query...' : 'Enter Discord ID...'} 
+            placeholder={admin === UserType.Admin ? 'Enter Discord ID or review comment query...' : 'Enter Discord ID...'} 
           />
         </div>
         <button 
@@ -108,7 +109,7 @@ const Dashboard: React.FC = (): JSX.Element => {
           <div className='flex-1 flex flex-col items-center justify-center text-center gap-2 p-8 select-none'>
             <h3 className='text-slate-200 text-base gg-semibold'>Search for a user</h3>
             <p className='text-slate-500 text-sm gg-normal max-w-sm leading-relaxed'>
-              Look up a Discord user by their ID to see the reviews on their profile{admin === 1 ? ', or search review contents' : ''}.
+              Look up a Discord user by their ID to see the reviews on their profile{admin === UserType.Admin ? ', or search review contents' : ''}.
             </p>
             <span className='text-xs text-slate-600 font-mono mt-1.5'>e.g. 915703782174752809</span>
           </div>

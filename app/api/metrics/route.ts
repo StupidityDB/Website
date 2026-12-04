@@ -1,4 +1,4 @@
-import { API_BASE_URL } from '@global/functions/RDBAPI'
+import { API_BASE_URL } from '@global/functions/constants'
 
 export async function GET(request: Request): Promise<Response> {
   const allowedDomains = ['reviewdb.mantikafasi.dev', 'localhost:8080', 'public.spin.rip']

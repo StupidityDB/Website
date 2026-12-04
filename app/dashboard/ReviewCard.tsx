@@ -9,6 +9,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 import { FaChevronUp, FaChevronDown, FaFlag, FaTrash, FaInfoCircle } from 'react-icons/fa'
+import { DEFAULT_AVATAR, UserType } from '@global/functions/constants'
 
 const ReviewCard: React.FC<ReviewCardProps> = ({ review, handleReportReviewClick, handleDeleteReviewClick, isAdmin }): JSX.Element => {
   const { isOpen, content, openDialog, closeDialog } = useDialog()
@@ -19,7 +20,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, handleReportReviewClick
 
   const userInfo = JSON.parse(getCookieItem({ key: 'rdbUserInfo', defaultValue: '{}' }))
   const isSender = userInfo['discordID'] === review.sender.discordID
-  const canDelete = isAdmin == 1 || userInfo['ID'] === review.sender.id
+  const canDelete = isAdmin === UserType.Admin || userInfo['ID'] === review.sender.id
 
   const handleVote = async (isUpvote: boolean): Promise<void> => {
     const token = getCookieItem({ key: 'rdbToken', defaultValue: '' })
@@ -107,7 +108,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, handleReportReviewClick
       {/* Avatar */}
       <Link href={`/users/${review.sender.discordID}`} className='relative flex-shrink-0 w-10 h-10 rounded-full overflow-hidden bg-[#35393e] mt-0.5'>
         <Image
-          src={review.sender.profilePhoto || '/defaultAvatar.png'}
+          src={review.sender.profilePhoto || DEFAULT_AVATAR}
           alt={`${review.sender.username}'s avatar`}
           fill
           className='object-cover'

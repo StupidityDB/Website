@@ -16,25 +16,23 @@ const Settings: React.FC = (): JSX.Element => {
 
   React.useEffect(() => {
     getRDBSettings({ token: token }).then((res) => {
+      if (!res) {
+        notify({ message: 'Could not load your settings.', type: 'error' })
+        return
+      }
       setSettings(res)
       setChecked(!res.opt)
-    }).catch((err: Error) => {
-      console.log(err)
-      notify({ message: err.message, type: 'error' })
     })
-  }, [token]) // using notify as a dependency causes an infinite loop
+  }, [token])
 
   function saveSettings(): void {
     setSaving(true)
-    setRDBSettings({ settings: { opt: !checked }, token: token }).then((res: Response) => {
-      if (res.ok) {
+    setRDBSettings({ settings: { opt: !checked }, token: token }).then((ok) => {
+      if (ok) {
         notify({ message: 'Settings successfully saved', type: 'success' })
       } else {
         notify({ message: 'An unknown error has occurred', type: 'error' })
       }
-    }).catch((err: Error) => {
-      console.log(err)
-      notify({ message: err.message, type: 'error' })
     }).finally(() => setSaving(false))
   }
 

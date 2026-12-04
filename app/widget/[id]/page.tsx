@@ -7,16 +7,8 @@ import { useParams } from 'next/navigation'
 import Image from 'next/image'
 import { FaComments } from 'react-icons/fa'
 import { getReviews, getUserInfoByID } from '@global/functions/RDBAPI'
-import { Review, Badge } from '@global/functions/interface'
-
-interface UserProfile {
-  discordID: string
-  username: string
-  profilePhoto: string
-  badges: Badge[]
-  type: number
-  optedOut: boolean
-}
+import { Review, UserProfile } from '@global/functions/interface'
+import { DEFAULT_AVATAR, SITE_URL } from '@global/functions/constants'
 
 const WidgetPage: React.FC = () => {
   const params = useParams()
@@ -37,7 +29,7 @@ const WidgetPage: React.FC = () => {
         setProfile({
           discordID,
           username: 'Discord User',
-          profilePhoto: '/defaultAvatar.png',
+          profilePhoto: DEFAULT_AVATAR,
           badges: [],
           type: 0,
           optedOut: false
@@ -116,7 +108,7 @@ const WidgetPage: React.FC = () => {
         <div className='flex items-center gap-2 min-w-0'>
           <div className='relative w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-[#35393e]'>
             <Image 
-              src={profile?.profilePhoto || '/defaultAvatar.png'}
+              src={profile?.profilePhoto || DEFAULT_AVATAR}
               alt='Profile Avatar'
               fill
               className='object-cover'
@@ -147,7 +139,7 @@ const WidgetPage: React.FC = () => {
               {/* Sender Avatar */}
               <div className='relative flex-shrink-0 w-7 h-7 rounded-full overflow-hidden select-none bg-[#35393e]'>
                 <Image
-                  src={rev.sender?.profilePhoto || '/defaultAvatar.png'}
+                  src={rev.sender?.profilePhoto || DEFAULT_AVATAR}
                   alt='Avatar'
                   fill
                   className='object-cover'
@@ -211,7 +203,7 @@ const WidgetPage: React.FC = () => {
         </div>
         
         <a
-          href={`https://reviewdb.mantikafasi.dev/users/${discordID}`}
+          href={`${SITE_URL}/users/${discordID}`}
           target='_blank'
           rel='noopener noreferrer'
           className='bg-[#248046] hover:bg-[#1a6535] text-white py-1 px-3 rounded text-[10px] font-bold shadow-sm transition-colors duration-150 flex-shrink-0 gg-bold'

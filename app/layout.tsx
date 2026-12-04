@@ -1,6 +1,7 @@
 import '@global/app/globals.css'
 import Loading from '@global/app/loading'
 import LayoutWrapper from '@global/components/LayoutWrapper'
+import { SITE_URL } from '@global/functions/constants'
 import { Suspense } from 'react'
 
 const metaText = {
@@ -8,7 +9,7 @@ const metaText = {
   description: 'Leave reviews on any Discord profile!',
   theme: '#0284c7',
   metaImage: '/meta.png',
-  website: 'https://reviewdb.mantikafasi.dev/',
+  website: `${SITE_URL}/`,
 }
 
 export default function RootLayout({

@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { FaThumbsUp, FaThumbsDown, FaFlag, FaTrash } from 'react-icons/fa'
 import { Review, Sender } from '@global/functions/interface'
 import { safeExternalUrl } from '@global/functions/urlUtils'
+import { DEFAULT_AVATAR } from '@global/functions/constants'
 
 interface DiscordMessageProps {
   review: Review
@@ -62,7 +63,7 @@ const DiscordMessage: React.FC<DiscordMessageProps> = ({
       {/* Avatar */}
       <div className='relative flex-shrink-0 w-10 h-10 rounded-full overflow-hidden select-none bg-[#35393e]'>
         <Image
-          src={review.sender?.profilePhoto || '/defaultAvatar.png'}
+          src={review.sender?.profilePhoto || DEFAULT_AVATAR}
           alt={`${review.sender?.username || 'User'}'s avatar`}
           fill
           className='object-cover'

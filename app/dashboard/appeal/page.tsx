@@ -10,6 +10,7 @@ import { GetUser } from '@global/functions/interface'
 import { notify } from '@global/functions/showToast'
 import React from 'react'
 import { ToastContainer } from 'react-toastify'
+import { UserType } from '@global/functions/constants'
 
 const Home = (): JSX.Element => {
   const user = JSON.parse(getCookieItem({ key: 'rdbUserInfo', defaultValue: null })) as GetUser | null
@@ -17,17 +18,17 @@ const Home = (): JSX.Element => {
   const token = getCookieItem({ key: 'rdbToken', defaultValue: null }) as string | null
   const [appealText, setAppealText] = React.useState('')
 
-  const isBanned = !!user?.banInfo || user?.type === -1
+  const isBanned = !!user?.banInfo || user?.type === UserType.Banned
 
   const submitAppeal = (): void => {
     if (!token) {
       notify({ type: 'error', message: 'You need to be logged in to submit an appeal' })
     } else {
       submitRDBAppeal({ token: token, appealText: appealText }).then((res) => {
-        if (res.status === 200) {
+        if (res.success) {
           notify({ type: 'success', message: 'Appeal submitted successfully' })
         } else {
-          notify({ type: 'error', message: 'Error submitting appeal' })
+          notify({ type: 'error', message: res.message || 'Error submitting appeal' })
         }
       })
       closeDialog()

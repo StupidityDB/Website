@@ -35,10 +35,9 @@ export const handleClick = async ({
     return success
   }
 
-  const processReviews = (reviews: Review[], query?: string, callback?: () => void): void => {
-    if (!reviews || reviews.length === 0) {
+  const processReviews = (reviews: Review[], query?: string): void => {
+    if (reviews.length === 0) {
       notify({ message: `No reviews found for this ${query ? 'query' : 'user'}`, type: 'error' })
-      if (callback) callback()
       return
     }
 
@@ -53,34 +52,29 @@ export const handleClick = async ({
         />
       ))
     )
-
-    if (callback) callback()
   }
 
   try {
     if (/[0-9]{16,19}/.test(value)) {
       const res = await getReviews({ discordID: value })
-      if (res.success === false) {
+      if (!res.success) {
         notify({ message: res.message || 'An unknown error has occurred', type: 'error' })
       } else {
         res.reviews.shift()
-        processReviews(res.reviews, '', () => setLoading && setLoading(false))
+        processReviews(res.reviews, '')
       }
     } else {
       const res = await searchReviews({ query: value, token: getCookieItem({ key: 'rdbToken', defaultValue: '' }) })
-      if (res.success === false) {
+      if (!res.success) {
         notify({ message: res.message || 'An unknown error has occurred', type: 'error' })
-        setLoading && setLoading(false)
       } else {
-        processReviews(res.reviews, value, () => setLoading && setLoading(false))
+        processReviews(res.reviews, value)
       }
     }
   } catch (err: unknown) {
-    if (err instanceof Error) {
-      notify({ message: err.message || 'An unknown error has occurred', type: 'error' })
-      console.log(err)
-    } else {
-      console.log('Unexpected error:', err)
-    }
+    console.error(err)
+    notify({ message: err instanceof Error && err.message ? err.message : 'An unknown error has occurred', type: 'error' })
+  } finally {
+    if (setLoading) setLoading(false)
   }
 }

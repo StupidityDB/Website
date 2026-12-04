@@ -11,20 +11,12 @@ import 'react-toastify/dist/ReactToastify.css'
 
 import { getCookieItem } from '@global/functions/cookieUtils'
 import { getReviews, getUserInfoByID, addReview, deleteReview, reportReview, voteReview, getReviewVotes } from '@global/functions/RDBAPI'
-import { Review, Badge, GetUser } from '@global/functions/interface'
+import { Badge, GetUser, Review, UserProfile } from '@global/functions/interface'
 import { notify } from '@global/functions/showToast'
 import { safeExternalUrl } from '@global/functions/urlUtils'
 import DiscordMessage from '@global/components/DiscordMessage'
 import LoadingSkeleton from '@global/app/LoadingSkeleton'
-
-interface UserProfile {
-  discordID: string
-  username: string
-  profilePhoto: string
-  badges: Badge[]
-  type: number
-  optedOut: boolean
-}
+import { DEFAULT_AVATAR, DISCORD_LOGIN_URL, SITE_URL, UserType } from '@global/functions/constants'
 
 const ProfilePage: React.FC = () => {
   const params = useParams()
@@ -68,7 +60,7 @@ const ProfilePage: React.FC = () => {
         setProfile({
           discordID,
           username: `Discord User (${discordID})`,
-          profilePhoto: '/defaultAvatar.png',
+          profilePhoto: DEFAULT_AVATAR,
           badges: [],
           type: 0,
           optedOut: false
@@ -232,7 +224,7 @@ const ProfilePage: React.FC = () => {
   }
 
   const handleCopyWidget = (): void => {
-    const code = `<iframe src="https://reviewdb.mantikafasi.dev/widget/${discordID}" width="100%" height="450" frameborder="0" style="border:none;border-radius:12px;"></iframe>`
+    const code = `<iframe src="${SITE_URL}/widget/${discordID}" width="100%" height="450" frameborder="0" style="border:none;border-radius:12px;"></iframe>`
     navigator.clipboard.writeText(code).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
@@ -250,9 +242,9 @@ const ProfilePage: React.FC = () => {
     return <LoadingSkeleton />
   }
 
-  const isBanned = profile?.type === -1
+  const isBanned = profile?.type === UserType.Banned
   const isOptedOut = profile?.optedOut || false
-  const activeUserBanned = currentUser?.type === -1
+  const activeUserBanned = currentUser?.type === UserType.Banned
 
   return (
     <div className='flex flex-col lg:flex-row gap-4 sm:gap-6 w-full select-none lg:flex-1 lg:min-h-0 lg:overflow-hidden'>
@@ -269,7 +261,7 @@ const ProfilePage: React.FC = () => {
           <div className='px-4 pb-4 relative flex flex-col'>
             <div className='relative w-[80px] h-[80px] rounded-full overflow-hidden border-[6px] border-[#1e1f22] -mt-10 mb-2 bg-[#2b2d31]'>
               <Image 
-                src={profile?.profilePhoto || '/defaultAvatar.png'}
+                src={profile?.profilePhoto || DEFAULT_AVATAR}
                 alt={`${profile?.username || 'User'}'s avatar`}
                 fill
                 className='object-cover'
@@ -412,7 +404,7 @@ const ProfilePage: React.FC = () => {
                     currentUserId={currentUser?.discordID || null}
                     userVote={userVotes[rev.id]}
                     isProfileOwner={currentUser?.discordID === discordID}
-                    isAdmin={currentUser?.type === 1}
+                    isAdmin={currentUser?.type === UserType.Admin}
                     onVote={(isUpvote) => handleVote(rev.id, isUpvote)}
                     onDelete={() => handleDelete(rev.id)}
                     onReport={() => handleReport(rev.id)}
@@ -467,7 +459,7 @@ const ProfilePage: React.FC = () => {
                 <span className='text-slate-400 text-xs gg-normal mt-0.5'>Log in securely with your Discord account to get started.</span>
               </div>
               <a
-                href='https://discord.com/api/oauth2/authorize?client_id=915703782174752809&redirect_uri=https%3A%2F%2Fmanti.vendicated.dev%2Fapi%2Freviewdb%2Fauthweb&response_type=code&scope=identify'
+                href={DISCORD_LOGIN_URL}
                 className='flex items-center gap-2 bg-[#5865F2] hover:bg-[#4752C4] text-white py-2 px-4 rounded-lg text-sm font-bold shadow transition duration-150 transform hover:scale-[1.02]'
               >
                 <FaDiscord />

@@ -7,6 +7,7 @@ import { AdminReport, banAdminUser, deleteReview, dismissAdminReports, getAdminR
 import { getCookieItem } from '@global/functions/cookieUtils'
 import { notify } from '@global/functions/showToast'
 import { ToastContainer } from 'react-toastify'
+import { DEFAULT_AVATAR } from '@global/functions/constants'
 
 const PAGE_SIZE = 20
 
@@ -86,7 +87,7 @@ const ReportsPage = (): JSX.Element => {
       {loading ? <p className='p-5 text-slate-400'>Loading reports…</p> : reports.length === 0 ? <p className='p-5 text-slate-400'>No reports on this page.</p> : reports.map(report => <article key={report.id} className='p-4 border-b border-white/5 last:border-0'>
         <div className='flex gap-3 min-w-0'>
           <input type='checkbox' checked={selected.includes(report.id)} onChange={() => toggleSelected(report.id)} aria-label={`Select report ${report.id}`} className='mt-3 h-4 w-4 flex-shrink-0 accent-blurple' />
-          <img src={report.review.sender.profilePhoto || '/defaultAvatar.png'} alt='' className='w-10 h-10 rounded-full object-cover flex-shrink-0' />
+          <img src={report.review.sender.profilePhoto || DEFAULT_AVATAR} alt='' className='w-10 h-10 rounded-full object-cover flex-shrink-0' />
           <div className='flex-1 min-w-0'><div className='flex flex-wrap items-center gap-x-2 gap-y-1'><Link href={`/dashboard/moderation/users/${report.review.sender.discordID}`} className='gg-semibold text-slate-100 hover:underline break-all'>{report.review.sender.username || 'Deleted user'}</Link><span className='text-xs text-slate-500'>reported {new Date(report.timestamp).toLocaleString()}</span></div><p className='mt-1 text-slate-200 whitespace-pre-wrap break-words'>{report.review.comment}</p><p className='mt-2 text-xs text-orange-300'>Report #{report.id} from {report.reporter.username} · Review #{report.reviewID}</p></div>
         </div>
         <div className='grid grid-cols-2 gap-2 mt-4 sm:hidden'>

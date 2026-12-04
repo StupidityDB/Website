@@ -1,5 +1,6 @@
 import React from 'react'
-import { getLeaderboard } from '../../functions/RDBAPI'
+import { getLeaderboard } from '@global/functions/RDBAPI'
+import { DEFAULT_AVATAR } from '@global/functions/constants'
 import Image from 'next/image'
 import Link from 'next/link'
 
@@ -19,6 +20,10 @@ export default async function Leaderboard(): Promise<JSX.Element> {
         <p className='text-sm sm:text-base text-slate-400 gg-normal'>Most reviewed users on ReviewDB.</p>
       </div>
 
+      {leaderboard.length === 0 && (
+        <p className='card p-5 text-sm text-slate-400 gg-normal'>The leaderboard is unavailable right now.</p>
+      )}
+
       <ol className='flex flex-col gap-2 pb-2'>
         {leaderboard.map((user, index) => (
           <li key={user.discord_id || index}>
@@ -29,7 +34,7 @@ export default async function Leaderboard(): Promise<JSX.Element> {
               <span className={`flex items-center justify-center w-9 h-9 rounded-lg border text-sm gg-bold tabular-nums flex-shrink-0 ${rankStyles[index] ?? 'bg-surface-0/60 text-slate-400 border-white/5'}`}>
                 {index + 1}
               </span>
-              <Image src={user.avatar_url} className='rounded-full flex-shrink-0' width={44} height={44} alt={`Profile photo of ${user.username}`} unoptimized />
+              <Image src={user.avatar_url || DEFAULT_AVATAR} className='rounded-full flex-shrink-0' width={44} height={44} alt={`Profile photo of ${user.username}`} unoptimized />
               <span className='text-sm sm:text-base gg-semibold text-slate-100 truncate flex-1'>{user.username}</span>
               <span className='flex flex-col items-end flex-shrink-0'>
                 <span className='text-base sm:text-lg gg-bold text-white tabular-nums'>{user.review_count}</span>

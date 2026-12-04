@@ -11,8 +11,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 import { usePathname } from 'next/navigation'
-
-const DISCORD_LOGIN_URL = 'https://discord.com/api/oauth2/authorize?client_id=915703782174752809&redirect_uri=https%3A%2F%2Fmanti.vendicated.dev%2Fapi%2Freviewdb%2Fauthweb&response_type=code&scope=identify'
+import { DEFAULT_AVATAR, DISCORD_LOGIN_URL, UserType } from '@global/functions/constants'
 
 const navLinks = [
   { href: '/dashboard', label: 'Dashboard' },
@@ -75,13 +74,13 @@ const TopBar: React.FC = (): JSX.Element => {
 
   const getUserRole = (type: number): JSX.Element => {
     switch (type) {
-    case -1:
+    case UserType.Banned:
       return <span className='text-red-500'>Banned</span>
-    case 0:
+    case UserType.User:
       return <span className='text-slate-400'>User</span>
-    case 1:
+    case UserType.Admin:
       return <span className='text-sky-400'>Admin</span>
-    case 2:
+    case UserType.Moderator:
       return <span className='text-sky-300'>Moderator</span>
     default:
       return <span className='text-slate-400'>Unknown</span>
@@ -91,7 +90,7 @@ const TopBar: React.FC = (): JSX.Element => {
   const isActive = (href: string): boolean =>
     href === '/dashboard' ? (pathname === '/dashboard' || pathname === '/') : pathname.startsWith(href)
 
-  const canModerate = user?.type === 1
+  const canModerate = user?.type === UserType.Admin
 
   return (
     <header className='flex-shrink-0 z-40 border-b border-white/5 bg-surface-1/85 backdrop-blur-md'>
@@ -129,7 +128,7 @@ const TopBar: React.FC = (): JSX.Element => {
                   <span className='text-sm gg-semibold text-slate-100'>{user.username || 'username'}</span>
                   <span className='text-xs gg-normal'>{getUserRole(user.type)}</span>
                 </div>
-                <Image src={user.profilePhoto || '/defaultAvatar.png'} alt='User Avatar' width={36} height={36} className='rounded-full' draggable='false' />
+                <Image src={user.profilePhoto || DEFAULT_AVATAR} alt='User Avatar' width={36} height={36} className='rounded-full' draggable='false' />
               </button>
 
               {dropdownVisible && (

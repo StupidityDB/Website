@@ -60,32 +60,38 @@ export interface Review {
   score?: number; // upvote score for review
   missing?: boolean;
 }
-export interface GetReviews {
+/* api envelope */
+export interface ApiResult {
   success: boolean;
   message: string;
+}
+
+export interface GetReviews extends ApiResult {
   reviews: Review[];
   reviewCount?: number;
   review_count?: number;
 }
 
+/* public profile */
+export interface UserProfile {
+  discordID: string;
+  username: string;
+  profilePhoto: string;
+  badges: Badge[];
+  type: number;
+  optedOut: boolean;
+}
+
 /* adding reviews */
-export interface AddReview {
-  success: boolean;
-  message: string;
+export interface AddReview extends ApiResult {
   updated: boolean;
 }
 
 /* deleting reviews */
-export interface DeleteReview {
-  success: boolean;
-  message: string;
-}
+export type DeleteReview = ApiResult
 
 /* reporting reviews */
-export interface ReportReview {
-  success: boolean;
-  message: string;
-}
+export type ReportReview = ApiResult
 
 /* dashboard input value props */
 export interface InputValueState {

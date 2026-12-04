@@ -2,6 +2,7 @@ import { ReviewDialogContentProps } from '@global/functions/interface'
 import { getCookieItem } from '@global/functions/cookieUtils'
 import Image from 'next/image'
 import React from 'react'
+import { DEFAULT_AVATAR, UserType } from '@global/functions/constants'
 
 const ReviewDialogContent: React.FC<ReviewDialogContentProps> = ({
   review,
@@ -10,7 +11,7 @@ const ReviewDialogContent: React.FC<ReviewDialogContentProps> = ({
   closeDialog,
   isAdmin,
 }): JSX.Element => {
-  const canDelete = isAdmin == 1 || JSON.parse(getCookieItem({ key: 'rdbUserInfo', defaultValue: '{}' }))['ID'] === review.sender.id
+  const canDelete = isAdmin === UserType.Admin || JSON.parse(getCookieItem({ key: 'rdbUserInfo', defaultValue: '{}' }))['ID'] === review.sender.id
   const [confirmingDelete, setConfirmingDelete] = React.useState(false)
   const [deleting, setDeleting] = React.useState(false)
 
@@ -38,7 +39,7 @@ const ReviewDialogContent: React.FC<ReviewDialogContentProps> = ({
     <div className='flex flex-col gap-5'>
       {/* Sender */}
       <div className='flex gap-3.5 items-center min-w-0'>
-        <Image src={review.sender.profilePhoto || '/defaultAvatar.png'} alt='User Avatar' width={48} height={48} className='rounded-full flex-shrink-0' draggable='false' unoptimized />
+        <Image src={review.sender.profilePhoto || DEFAULT_AVATAR} alt='User Avatar' width={48} height={48} className='rounded-full flex-shrink-0' draggable='false' unoptimized />
         <div className='flex flex-col min-w-0'>
           <span className='text-lg gg-semibold text-white truncate'>{review.sender.username}</span>
           {review.sender.badges && review.sender.badges.length > 0 && (

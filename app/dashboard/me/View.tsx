@@ -11,6 +11,7 @@ import { handleDeleteReviewClick, handleReportReviewClick } from '@global/app/da
 import { getReviews } from '@global/functions/RDBAPI'
 import { getCookieItem } from '@global/functions/cookieUtils'
 import { GetUser, Review } from '@global/functions/interface'
+import { DEFAULT_AVATAR, UserType } from '@global/functions/constants'
 
 const View: React.FC = (): JSX.Element => {
   const [user] = React.useState<GetUser | null>(() => {
@@ -31,7 +32,7 @@ const View: React.FC = (): JSX.Element => {
 
     getReviews({ discordID: user.discordID }).then((res) => {
       if (res && res.success !== false) {
-        // Drop the API's "Looking for reviews?" pseudo-review (id 0)
+        // id 0 is the API's placeholder review
         setReviews((res.reviews || []).filter((review) => review.id !== 0))
       }
     }).finally(() => setLoading(false))
@@ -51,7 +52,7 @@ const View: React.FC = (): JSX.Element => {
       {/* Profile header */}
       <div className='flex flex-col sm:flex-row sm:items-center gap-4 sm:justify-between'>
         <div className='flex items-center gap-4 min-w-0'>
-          <Image src={user?.profilePhoto || '/defaultAvatar.png'} alt='Your avatar' width={52} height={52} className='rounded-full flex-shrink-0' draggable='false' unoptimized />
+          <Image src={user?.profilePhoto || DEFAULT_AVATAR} alt='Your avatar' width={52} height={52} className='rounded-full flex-shrink-0' draggable='false' unoptimized />
           <div className='flex flex-col min-w-0'>
             <h1 className='text-xl sm:text-2xl gg-bold text-white truncate'>Reviews on my profile</h1>
             <p className='text-sm text-slate-400 gg-normal'>
@@ -87,7 +88,7 @@ const View: React.FC = (): JSX.Element => {
               review={review}
               handleReportReviewClick={handleReportReviewClick}
               handleDeleteReviewClick={handleDelete}
-              isAdmin={1} // profile owners can delete any review on their own profile
+              isAdmin={UserType.Admin} // profile owners can delete any review on their own profile
             />
           ))}
         </div>
