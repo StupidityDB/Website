@@ -40,11 +40,11 @@ const FiltersPage = (): JSX.Element => {
   }
   return (
     <>
-      <h1 className='text-2xl gg-bold text-white mb-5'>Word filters</h1>
+      <h1 className='text-2xl font-bold text-white mb-5'>Word filters</h1>
       <div className='grid lg:grid-cols-3 gap-4'>
         {groups.map((group) => (
           <section key={group.type} className='card p-4'>
-            <h2 className='gg-semibold text-slate-100'>{group.title}</h2>
+            <h2 className='font-semibold text-slate-100'>{group.title}</h2>
             <div className='flex flex-col sm:flex-row gap-2 my-3'>
               <input
                 value={words[group.type]}

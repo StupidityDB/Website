@@ -8,9 +8,9 @@ export const metadata: Metadata = {
 export default function Page(): JSX.Element {
   return (
     <article className='flex flex-col gap-5 w-full max-w-2xl mx-auto pb-4'>
-      <h1 className='text-2xl sm:text-3xl gg-bold text-white'>Why ReviewDB was removed from Vencord</h1>
+      <h1 className='text-2xl sm:text-3xl font-bold text-white'>Why ReviewDB was removed from Vencord</h1>
 
-      <div className='flex flex-col gap-4 text-slate-300 gg-normal leading-relaxed'>
+      <div className='flex flex-col gap-4 text-slate-300 font-normal leading-relaxed'>
         <p>
           If you guys realized ReviewDB has been removed from Vencord, the reason for this is I had some discussion with
           Ven about adding own profile review deletion to ReviewDB. Ven wanted to add this feature to ReviewDB but I

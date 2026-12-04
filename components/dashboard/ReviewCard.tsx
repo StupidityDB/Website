@@ -85,7 +85,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({
         <FaChevronUp size={11} />
       </button>
       <span
-        className={`text-center text-xs gg-semibold tabular-nums py-0.5 px-1 ${userVote === true ? 'text-green-400' : userVote === false ? 'text-red-400' : 'text-slate-200'}`}
+        className={`text-center text-xs font-semibold tabular-nums py-0.5 px-1 ${userVote === true ? 'text-green-400' : userVote === false ? 'text-red-400' : 'text-slate-200'}`}
       >
         {score}
       </span>

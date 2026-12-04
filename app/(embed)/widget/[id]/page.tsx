@@ -32,15 +32,15 @@ export default async function WidgetPage({ params, searchParams }: WidgetPagePro
 
   return (
     <div
-      className='flex flex-col h-full w-full bg-[#313338] select-none text-slate-100 p-0 m-0 border-none'
+      className='flex flex-col h-full w-full bg-surface-3 select-none text-slate-100 p-0 m-0 border-none'
       style={scale !== 1 ? { zoom: scale } : undefined}
     >
       {/* Widget Header Bar */}
-      <div className='h-12 border-b border-[#1f2023] px-3 flex items-center justify-between bg-[#2b2d31] flex-shrink-0 z-10 shadow-sm'>
+      <div className='h-12 border-b border-surface-line px-3 flex items-center justify-between bg-surface-2 flex-shrink-0 z-10 shadow-sm'>
         <div className='flex items-center gap-2 min-w-0'>
-          <Avatar src={profile?.profilePhoto} alt='Profile Avatar' size={28} className='bg-[#35393e]' />
-          <span className='font-bold text-sm text-white truncate gg-bold'>@{profile?.username}</span>
-          <span className='text-[10px] bg-[#383a40] text-slate-300 px-1.5 py-0.5 rounded-full font-mono flex-shrink-0'>
+          <Avatar src={profile?.profilePhoto} alt='Profile Avatar' size={28} className='bg-surface-avatar' />
+          <span className='text-sm text-white truncate font-bold'>@{profile?.username}</span>
+          <span className='text-[10px] bg-surface-4 text-slate-300 px-1.5 py-0.5 rounded-full font-mono flex-shrink-0'>
             {reviewCount} reviews
           </span>
         </div>
@@ -51,8 +51,8 @@ export default async function WidgetPage({ params, searchParams }: WidgetPagePro
         {reviews.length === 0 ? (
           <div className='flex flex-col items-center justify-center h-full text-center p-6 text-slate-400 select-none'>
             <FaComments size={28} className='text-slate-500 mb-2' />
-            <h4 className='text-white font-semibold text-xs gg-semibold'>No reviews yet</h4>
-            <p className='text-[10px] mt-1 leading-normal max-w-[180px] gg-normal'>
+            <h4 className='text-white text-xs font-semibold'>No reviews yet</h4>
+            <p className='text-[10px] mt-1 leading-normal max-w-[180px] font-normal'>
               Be the first to review @{profile?.username}! Click the button below.
             </p>
           </div>
@@ -62,14 +62,14 @@ export default async function WidgetPage({ params, searchParams }: WidgetPagePro
       </div>
 
       {/* Widget Footer: Discord invite layout */}
-      <div className='p-2.5 bg-[#2b2d31] border-t border-[#1f2023] flex items-center justify-between flex-shrink-0 select-none'>
+      <div className='p-2.5 bg-surface-2 border-t border-surface-line flex items-center justify-between flex-shrink-0 select-none'>
         <div className='flex items-center gap-2 min-w-0'>
-          <div className='relative w-7 h-7 rounded-lg overflow-hidden flex-shrink-0 bg-[#1e1f22] p-0.5 border border-slate-700/30'>
+          <div className='relative w-7 h-7 rounded-lg overflow-hidden flex-shrink-0 bg-surface-1 p-0.5 border border-slate-700/30'>
             <Image src='/logo.png' alt='ReviewDB Logo' fill className='object-contain' />
           </div>
           <div className='flex flex-col text-left min-w-0'>
-            <span className='text-slate-200 font-bold text-[10px] gg-bold truncate'>Review @{profile?.username}</span>
-            <span className='text-slate-400 text-[8px] gg-normal leading-none mt-0.5 truncate'>
+            <span className='text-slate-200 text-[10px] font-bold truncate'>Review @{profile?.username}</span>
+            <span className='text-slate-400 text-[8px] font-normal leading-none mt-0.5 truncate'>
               Powered by ReviewDB
             </span>
           </div>
@@ -79,7 +79,7 @@ export default async function WidgetPage({ params, searchParams }: WidgetPagePro
           href={`${SITE_URL}/users/${discordID}`}
           target='_blank'
           rel='noopener noreferrer'
-          className='bg-[#248046] hover:bg-[#1a6535] text-white py-1 px-3 rounded text-[10px] font-bold shadow-sm transition-colors duration-150 flex-shrink-0 gg-bold'
+          className='bg-[#248046] hover:bg-[#1a6535] text-white py-1 px-3 rounded text-[10px] shadow-sm transition-colors duration-150 flex-shrink-0 font-bold'
         >
           Review Profile
         </a>

@@ -36,7 +36,7 @@ const ModerationHome = (): JSX.Element => {
 
   return (
     <>
-      <h1 className='text-2xl gg-bold text-white'>Moderation</h1>
+      <h1 className='text-2xl font-bold text-white'>Moderation</h1>
       <p className='text-sm text-slate-400 mt-1 mb-6'>Choose a tool or inspect an account.</p>
       <div className='card p-4 mb-6 flex flex-col sm:flex-row gap-3'>
         <input
@@ -55,7 +55,7 @@ const ModerationHome = (): JSX.Element => {
         {tools.map((tool) => (
           <Link key={tool.href} href={tool.href} className='card p-5 hover:bg-white/5 transition-colors'>
             <span className='text-blurple text-xl'>{tool.icon}</span>
-            <h2 className='mt-3 text-base gg-semibold text-white'>{tool.title}</h2>
+            <h2 className='mt-3 text-base font-semibold text-white'>{tool.title}</h2>
             <p className='mt-1 text-sm text-slate-400'>{tool.description}</p>
           </Link>
         ))}

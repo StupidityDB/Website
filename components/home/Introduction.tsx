@@ -3,11 +3,11 @@ import React from 'react'
 
 const Introduction: React.FC = (): JSX.Element => (
   <div className='flex flex-col gap-5 items-center text-center'>
-    <h1 className='gg-bold text-4xl sm:text-5xl leading-tight tracking-tight text-white max-w-2xl'>
+    <h1 className='font-bold text-4xl sm:text-5xl leading-tight tracking-tight text-white max-w-2xl'>
       Leave reviews on Discord profiles
     </h1>
 
-    <p className='gg-normal text-base sm:text-lg text-slate-400 max-w-xl leading-relaxed'>
+    <p className='font-normal text-base sm:text-lg text-slate-400 max-w-xl leading-relaxed'>
       Anyone with a ReviewDB plugin on any Discord client mod will be able to see your review.
     </p>
 
@@ -20,7 +20,7 @@ const Introduction: React.FC = (): JSX.Element => (
       </Link>
     </div>
 
-    <p className='text-sm text-slate-500 gg-normal'>Available for Vencord, Aliucord, BetterDiscord and more.</p>
+    <p className='text-sm text-slate-500 font-normal'>Available for Vencord, Aliucord, BetterDiscord and more.</p>
   </div>
 )
 

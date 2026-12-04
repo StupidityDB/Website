@@ -61,14 +61,12 @@ const Dashboard: React.FC = (): JSX.Element => {
   return (
     <div className='flex flex-col flex-1 min-h-0 w-full'>
       {/* Discord-style Dashboard Header */}
-      <div className='flex items-center justify-between border-b border-[#3f4147]/40 pb-4 mb-5 select-none flex-shrink-0'>
+      <div className='flex items-center justify-between border-b border-surface-divider/40 pb-4 mb-5 select-none flex-shrink-0'>
         <div className='flex items-center gap-2.5'>
           <span className='text-slate-400 text-2xl font-light'>#</span>
-          <h1 className='text-white text-lg font-bold tracking-wide gg-bold flex items-center gap-2'>
-            review-directory
-          </h1>
+          <h1 className='text-white text-lg tracking-wide font-bold flex items-center gap-2'>review-directory</h1>
           <div className='hidden sm:block w-[1px] h-4 bg-slate-700/50 mx-2' />
-          <p className='hidden sm:block text-xs text-slate-400 gg-normal'>
+          <p className='hidden sm:block text-xs text-slate-400 font-normal'>
             Search and inspect user profiles or review content database-wide.
           </p>
         </div>
@@ -77,12 +75,12 @@ const Dashboard: React.FC = (): JSX.Element => {
       {/* Modern Search Controls */}
       <div className='flex flex-col sm:flex-row gap-3.5 mb-5 w-full items-stretch sm:items-center flex-shrink-0'>
         <div className='relative flex-1 max-w-full sm:max-w-md'>
-          <span className='absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#80848e] pointer-events-none'>
+          <span className='absolute inset-y-0 left-0 flex items-center pl-3.5 text-muted pointer-events-none'>
             <FaSearch size={14} />
           </span>
           <input
             type='text'
-            className='w-full pl-10 pr-4 py-2.5 bg-[#1e1f22] text-[#dbdee1] placeholder-[#80848e] rounded-lg border border-slate-800/60 focus:border-[#5865F2] outline-none focus:ring-2 focus:ring-[#5865F2]/45 transition-all gg-normal text-sm'
+            className='w-full pl-10 pr-4 py-2.5 bg-surface-1 text-message placeholder-muted rounded-lg border border-slate-800/60 focus:border-blurple outline-none focus:ring-2 focus:ring-blurple/45 transition-all font-normal text-sm'
             value={inputValue}
             onChange={(event) => setInputValue(event.target.value)}
             aria-label='Search reviews'
@@ -93,7 +91,7 @@ const Dashboard: React.FC = (): JSX.Element => {
           />
         </div>
         <button
-          className='flex justify-center items-center gap-2 px-6 py-2.5 bg-[#5865F2] hover:bg-[#4752C4] active:bg-[#3c45a5] disabled:bg-slate-700 text-white text-sm font-semibold rounded-lg shadow transition-colors cursor-pointer gg-semibold flex-shrink-0 min-h-[42px]'
+          className='flex justify-center items-center gap-2 px-6 py-2.5 bg-blurple hover:bg-blurple-dark active:bg-blurple-darker disabled:bg-slate-700 text-white text-sm rounded-lg shadow transition-colors cursor-pointer font-semibold flex-shrink-0 min-h-[42px]'
           onClick={() => {
             void search(inputValue)
           }}
@@ -115,8 +113,8 @@ const Dashboard: React.FC = (): JSX.Element => {
         {reviews.length === 0 && !loading ? (
           /* Empty / Initial State */
           <div className='flex-1 flex flex-col items-center justify-center text-center gap-2 p-8 select-none'>
-            <h3 className='text-slate-200 text-base gg-semibold'>Search for a user</h3>
-            <p className='text-slate-500 text-sm gg-normal max-w-sm leading-relaxed'>
+            <h3 className='text-slate-200 text-base font-semibold'>Search for a user</h3>
+            <p className='text-slate-500 text-sm font-normal max-w-sm leading-relaxed'>
               Look up a Discord user by their ID to see the reviews on their profile
               {admin === UserType.Admin ? ', or search review contents' : ''}.
             </p>
@@ -128,7 +126,7 @@ const Dashboard: React.FC = (): JSX.Element => {
             <div className='flex items-center gap-2 text-xs text-slate-400 font-semibold uppercase tracking-wider mb-1 select-none flex-shrink-0'>
               <FaListUl size={12} className='text-slate-500' />
               <span>Search Results</span>
-              <span className='bg-[#1e1f22]/80 border border-slate-800/40 text-[#dbdee1] px-2 py-0.5 rounded-full text-[10px]'>
+              <span className='bg-surface-1/80 border border-slate-800/40 text-message px-2 py-0.5 rounded-full text-[10px]'>
                 {reviews.length} items
               </span>
             </div>

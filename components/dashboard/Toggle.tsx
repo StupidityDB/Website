@@ -26,7 +26,7 @@ const Toggle: React.FC<ToggleProps> = ({ checked = false, onChange, label, class
           className={`absolute top-0.5 left-0.5 bg-white rounded-full h-5 w-5 shadow transition-transform duration-200 ease-in-out ${isChecked ? 'translate-x-5' : 'translate-x-0'}`}
         ></span>
       </div>
-      {label && <span className='ml-3 text-sm gg-normal text-slate-100'>{label}</span>}
+      {label && <span className='ml-3 text-sm font-normal text-slate-100'>{label}</span>}
     </label>
   )
 }

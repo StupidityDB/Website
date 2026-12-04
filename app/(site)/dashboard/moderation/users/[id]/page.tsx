@@ -73,7 +73,7 @@ const UserModerationPage = (): JSX.Element => {
           <section className='card p-4 my-5 flex flex-col sm:flex-row sm:items-center gap-4'>
             <Avatar src={user.profile_photo} alt='' size={52} />
             <div className='flex-1 min-w-0'>
-              <h1 className='text-xl gg-bold text-white break-words'>{user.username}</h1>
+              <h1 className='text-xl font-bold text-white break-words'>{user.username}</h1>
               <p className='text-sm text-slate-400 break-all'>
                 {user.discord_id} · {reviewCount} reviews written · reputation {user.reputation}
               </p>
@@ -101,7 +101,7 @@ const UserModerationPage = (): JSX.Element => {
             )}
           </section>
           <section className='card overflow-hidden'>
-            <div className='px-4 py-3 border-b border-white/10 text-sm gg-semibold text-slate-200'>
+            <div className='px-4 py-3 border-b border-white/10 text-sm font-semibold text-slate-200'>
               Reviews written by this user
             </div>
             {reviews.length === 0 ? (

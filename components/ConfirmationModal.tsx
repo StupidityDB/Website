@@ -35,8 +35,8 @@ export default function ConfirmationModal({
           </svg>
         </div>
         <div className='min-w-0'>
-          <h3 className='text-base gg-semibold text-white'>{title}</h3>
-          <div className='mt-1.5 text-sm text-slate-300 gg-normal leading-relaxed'>{message}</div>
+          <h3 className='text-base font-semibold text-white'>{title}</h3>
+          <div className='mt-1.5 text-sm text-slate-300 font-normal leading-relaxed'>{message}</div>
         </div>
       </div>
       <div className='flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-1'>

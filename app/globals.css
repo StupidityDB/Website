@@ -43,20 +43,6 @@
   font-display: swap;
 }
 
-/* Legacy font helpers — now map to weights of the single family */
-.gg-normal {
-  font-family: 'gg sans', system-ui, sans-serif;
-  font-weight: 400;
-}
-.gg-semibold {
-  font-family: 'gg sans', system-ui, sans-serif;
-  font-weight: 600;
-}
-.gg-bold {
-  font-family: 'gg sans', system-ui, sans-serif;
-  font-weight: 700;
-}
-
 @layer base {
   html {
     @apply bg-surface-1 text-slate-100;

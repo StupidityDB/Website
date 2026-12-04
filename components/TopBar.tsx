@@ -99,7 +99,7 @@ const TopBar: React.FC = (): JSX.Element => {
         {/* Brand */}
         <Link href='/' className='flex items-center gap-2.5 flex-shrink-0 group'>
           <Image src='/logo.png' alt='ReviewDB Logo' width={36} height={36} className='rounded-lg' draggable='false' />
-          <span className='text-lg gg-bold text-white tracking-tight group-hover:text-slate-200 transition-colors'>
+          <span className='text-lg font-bold text-white tracking-tight group-hover:text-slate-200 transition-colors'>
             ReviewDB
           </span>
         </Link>
@@ -136,8 +136,8 @@ const TopBar: React.FC = (): JSX.Element => {
                 className='flex items-center gap-2.5 pl-3 pr-2 py-1.5 rounded-lg hover:bg-white/5 transition-colors'
               >
                 <div className='hidden sm:flex flex-col text-right leading-tight'>
-                  <span className='text-sm gg-semibold text-slate-100'>{user.username || 'username'}</span>
-                  <span className='text-xs gg-normal'>{getUserRole(user.type)}</span>
+                  <span className='text-sm font-semibold text-slate-100'>{user.username || 'username'}</span>
+                  <span className='text-xs font-normal'>{getUserRole(user.type)}</span>
                 </div>
                 <Avatar src={user.profilePhoto} alt='User Avatar' size={36} />
               </button>
@@ -187,7 +187,7 @@ const TopBar: React.FC = (): JSX.Element => {
             </div>
           ) : (
             <div className='flex items-center gap-3 select-none'>
-              <span className='hidden lg:block text-slate-500 text-xs gg-normal italic'>No brain wrinkles?</span>
+              <span className='hidden lg:block text-slate-500 text-xs font-normal italic'>No brain wrinkles?</span>
               <DiscordLoginButton label='Login' className='text-sm' />
             </div>
           )}

@@ -34,7 +34,7 @@ const BadgesPage = (): JSX.Element => {
   }
   return (
     <>
-      <h1 className='text-2xl gg-bold text-white'>Badge management</h1>
+      <h1 className='text-2xl font-bold text-white'>Badge management</h1>
       <form onSubmit={add} className='card p-4 grid sm:grid-cols-2 gap-3 my-5'>
         {Object.entries(badge)
           .filter(([key]) => key !== 'type')

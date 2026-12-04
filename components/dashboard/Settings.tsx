@@ -48,15 +48,17 @@ const Settings: React.FC = (): JSX.Element => {
       {settings.DiscordID && (
         <>
           <div className='flex flex-col gap-1.5'>
-            <h1 className='text-2xl sm:text-3xl gg-bold text-white'>Settings</h1>
-            <p className='text-sm sm:text-base text-slate-400 gg-normal'>Control how ReviewDB works on your profile.</p>
+            <h1 className='text-2xl sm:text-3xl font-bold text-white'>Settings</h1>
+            <p className='text-sm sm:text-base text-slate-400 font-normal'>
+              Control how ReviewDB works on your profile.
+            </p>
           </div>
 
           <div className='card flex flex-col divide-y divide-white/5'>
             <div className='flex items-center justify-between gap-4 p-5'>
               <div className='flex flex-col gap-1 min-w-0'>
-                <span className='gg-semibold text-slate-100'>Let people review me</span>
-                <span className='text-sm text-slate-400 gg-normal'>
+                <span className='font-semibold text-slate-100'>Let people review me</span>
+                <span className='text-sm text-slate-400 font-normal'>
                   When disabled, your profile is opted out and nobody can leave new reviews on it.
                 </span>
               </div>

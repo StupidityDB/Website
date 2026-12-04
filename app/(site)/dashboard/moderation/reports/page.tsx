@@ -174,7 +174,7 @@ const ReportsPage = (): JSX.Element => {
     <>
       <div className='flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6'>
         <div>
-          <h1 className='text-2xl gg-bold text-white'>Reports queue</h1>
+          <h1 className='text-2xl font-bold text-white'>Reports queue</h1>
           <p className='text-sm text-slate-400 mt-1'>Recent reports, newest first.</p>
         </div>
       </div>
@@ -256,7 +256,7 @@ const ReportsPage = (): JSX.Element => {
                   <div className='flex flex-wrap items-center gap-x-2 gap-y-1'>
                     <Link
                       href={`/dashboard/moderation/users/${report.review.sender.discordID}`}
-                      className='gg-semibold text-slate-100 hover:underline break-all'
+                      className='font-semibold text-slate-100 hover:underline break-all'
                     >
                       {report.review.sender.username || 'Deleted user'}
                     </Link>

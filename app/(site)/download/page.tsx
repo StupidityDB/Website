@@ -48,8 +48,8 @@ const Download = (): JSX.Element => {
   return (
     <div className='flex flex-col gap-6 w-full'>
       <div className='flex flex-col gap-1.5'>
-        <h1 className='text-2xl sm:text-3xl gg-bold text-white'>Download ReviewDB</h1>
-        <p className='text-sm sm:text-base text-slate-400 gg-normal'>
+        <h1 className='text-2xl sm:text-3xl font-bold text-white'>Download ReviewDB</h1>
+        <p className='text-sm sm:text-base text-slate-400 font-normal'>
           ReviewDB is available as a plugin for most Discord client mods.
         </p>
       </div>

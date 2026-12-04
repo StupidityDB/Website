@@ -34,12 +34,12 @@ const DiscordMessage: React.FC<DiscordMessageProps> = ({
       <button
         type='button'
         aria-pressed={userVote === true}
-        className={`flex items-center gap-1.5 border rounded-lg px-2 py-0.5 text-xs transition font-medium gg-semibold ${
+        className={`flex items-center gap-1.5 border rounded-lg px-2 py-0.5 text-xs transition font-semibold ${
           userVote === true
             ? 'bg-green-500/10 border-green-500/50 text-green-400 hover:bg-green-500/20'
             : userVote === false
               ? 'bg-red-500/10 border-red-500/50 text-red-400 hover:bg-red-500/20'
-              : 'bg-[#2b2d31] border-slate-700/30 text-slate-300 hover:bg-[#35373c]'
+              : 'bg-surface-2 border-slate-700/30 text-slate-300 hover:bg-[#35373c]'
         }`}
         onClick={() => onVote(true)}
       >

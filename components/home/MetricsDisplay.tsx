@@ -13,8 +13,10 @@ const MetricsDisplay: React.FC<MetricsDisplayProps> = ({ reviewCount, userCount 
     <div className='flex items-center justify-center gap-10 sm:gap-16'>
       {stats.map(({ label, value }) => (
         <div key={label} className='flex flex-col items-center gap-0.5'>
-          <span className='text-3xl sm:text-4xl text-white gg-bold tabular-nums'>{numberWithCommas({ x: value })}</span>
-          <span className='text-sm text-slate-500 gg-normal'>{label}</span>
+          <span className='text-3xl sm:text-4xl text-white font-bold tabular-nums'>
+            {numberWithCommas({ x: value })}
+          </span>
+          <span className='text-sm text-slate-500 font-normal'>{label}</span>
         </div>
       ))}
     </div>

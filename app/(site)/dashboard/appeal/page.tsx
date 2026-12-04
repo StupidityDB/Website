@@ -60,14 +60,14 @@ const Home = (): JSX.Element => {
     <>
       <div className='flex flex-col gap-6 w-full max-w-2xl mx-auto'>
         <div className='flex flex-col gap-1.5'>
-          <h1 className='text-2xl sm:text-3xl gg-bold text-white'>Appeal Ban</h1>
-          <p className='text-sm sm:text-base text-slate-400 gg-normal'>
+          <h1 className='text-2xl sm:text-3xl font-bold text-white'>Appeal Ban</h1>
+          <p className='text-sm sm:text-base text-slate-400 font-normal'>
             Banned from ReviewDB? Tell us why we should reconsider.
           </p>
         </div>
 
         {!isBanned && (
-          <div className='flex items-center gap-3 rounded-lg border border-orange-500/30 bg-orange-500/10 text-orange-300 px-4 py-3 text-sm gg-normal'>
+          <div className='flex items-center gap-3 rounded-lg border border-orange-500/30 bg-orange-500/10 text-orange-300 px-4 py-3 text-sm font-normal'>
             To submit an appeal you need to be banned — your account is in good standing.
           </div>
         )}

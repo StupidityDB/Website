@@ -28,15 +28,20 @@ export default function ReviewMessage({
   const profileHref = !compact && !isSystem && sender?.discordID ? `/users/${sender.discordID}` : null
 
   const avatar = (
-    <Avatar src={sender?.profilePhoto} alt={`${username}'s avatar`} size={compact ? 28 : 40} className='bg-[#35393e]' />
+    <Avatar
+      src={sender?.profilePhoto}
+      alt={`${username}'s avatar`}
+      size={compact ? 28 : 40}
+      className='bg-surface-avatar'
+    />
   )
   const nameClass = compact
-    ? 'text-xs font-semibold text-white truncate max-w-[120px] gg-semibold'
-    : `text-[15px] gg-semibold truncate max-w-[180px] sm:max-w-none ${isSystem ? 'text-amber-500 font-bold' : 'text-slate-100'}`
+    ? 'text-xs text-white truncate max-w-[120px] font-semibold'
+    : `text-[15px] font-semibold truncate max-w-[180px] sm:max-w-none ${isSystem ? 'text-amber-500' : 'text-slate-100'}`
 
   return (
     <div
-      className={`group relative flex items-start w-full transition-colors ${compact ? 'gap-2.5 px-3 py-1.5 rounded-md hover:bg-[#2e3035]/30' : 'gap-3 px-3 sm:px-4 py-2.5 rounded-lg hover:bg-[#2e3035]/60'}`}
+      className={`group relative flex items-start w-full transition-colors ${compact ? 'gap-2.5 px-3 py-1.5 rounded-md hover:bg-surface-hover/30' : 'gap-3 px-3 sm:px-4 py-2.5 rounded-lg hover:bg-surface-hover/60'}`}
     >
       {profileHref ? (
         <Link href={profileHref} className='flex-shrink-0 mt-0.5 rounded-full' tabIndex={-1} aria-hidden>
@@ -70,12 +75,12 @@ export default function ReviewMessage({
           <ReviewTime
             timestamp={review.timestamp}
             dateOnly={compact}
-            className={`text-slate-400 gg-normal select-none ${compact ? 'text-[9px] flex-shrink-0' : 'text-xs'}`}
+            className={`text-slate-400 font-normal select-none ${compact ? 'text-[9px] flex-shrink-0' : 'text-xs'}`}
           />
         </div>
 
         <p
-          className={`text-[#dbdee1] break-words gg-normal whitespace-pre-wrap mt-0.5 ${compact ? 'text-xs leading-normal' : 'text-[15px] leading-relaxed pr-1'}`}
+          className={`text-message break-words font-normal whitespace-pre-wrap mt-0.5 ${compact ? 'text-xs leading-normal' : 'text-[15px] leading-relaxed pr-1'}`}
         >
           {review.comment}
         </p>

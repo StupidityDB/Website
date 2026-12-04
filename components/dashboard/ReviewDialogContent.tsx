@@ -34,13 +34,13 @@ const ReviewDialogContent: React.FC<ReviewDialogContentProps> = ({
       <div className='flex gap-3.5 items-center min-w-0'>
         <Avatar src={review.sender.profilePhoto} alt='User Avatar' size={48} />
         <div className='flex flex-col min-w-0'>
-          <span className='text-lg gg-semibold text-white truncate'>{review.sender.username}</span>
+          <span className='text-lg font-semibold text-white truncate'>{review.sender.username}</span>
           <BadgeList badges={review.sender.badges} size={18} className='flex-wrap gap-1.5 mt-1' />
         </div>
       </div>
 
       {/* Comment */}
-      <p className='gg-normal text-slate-200 leading-relaxed break-words whitespace-pre-wrap bg-surface-0/60 border border-white/5 rounded-lg p-3.5'>
+      <p className='font-normal text-slate-200 leading-relaxed break-words whitespace-pre-wrap bg-surface-0/60 border border-white/5 rounded-lg p-3.5'>
         {review.comment}
       </p>
 
@@ -48,7 +48,7 @@ const ReviewDialogContent: React.FC<ReviewDialogContentProps> = ({
       <div className='flex flex-col divide-y divide-white/5 rounded-lg border border-white/5 overflow-hidden'>
         {infoRows.map(({ label, value }) => (
           <div key={label} className='flex items-center justify-between gap-4 px-3.5 py-2.5 text-sm'>
-            <span className='text-slate-400 gg-normal flex-shrink-0'>{label}</span>
+            <span className='text-slate-400 font-normal flex-shrink-0'>{label}</span>
             <span className='text-slate-200 font-mono text-xs select-all truncate'>{value}</span>
           </div>
         ))}
