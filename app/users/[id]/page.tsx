@@ -13,6 +13,7 @@ import { getCookieItem } from '@global/functions/cookieUtils'
 import { getReviews, getUserInfoByID, addReview, deleteReview, reportReview, voteReview, getReviewVotes } from '@global/functions/RDBAPI'
 import { Review, Badge, GetUser } from '@global/functions/interface'
 import { notify } from '@global/functions/showToast'
+import { safeExternalUrl } from '@global/functions/urlUtils'
 import DiscordMessage from '@global/components/DiscordMessage'
 import LoadingSkeleton from '@global/app/LoadingSkeleton'
 
@@ -288,7 +289,7 @@ const ProfilePage: React.FC = () => {
                 {profile.badges.map((badge: Badge, idx: number) => (
                   <a
                     key={badge.icon + idx}
-                    href={badge.redirectURL || '#'}
+                    href={safeExternalUrl(badge.redirectURL)}
                     target='_blank'
                     rel='noopener noreferrer'
                     className='relative w-6 h-6 hover:scale-110 transition-transform'

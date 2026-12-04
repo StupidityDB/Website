@@ -13,7 +13,6 @@ function GithubAuth(): JSX.Element{
   const searchParams = useSearchParams()
 
   const code = searchParams.get('code') || ''
-  console.log(token,code)
   if (!token || !code) {
     return (
       <div className='flex-1 flex justify-center items-center py-12'>

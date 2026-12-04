@@ -2,6 +2,7 @@ import React from 'react'
 import Image from 'next/image'
 import { FaThumbsUp, FaThumbsDown, FaFlag, FaTrash } from 'react-icons/fa'
 import { Review, Sender } from '@global/functions/interface'
+import { safeExternalUrl } from '@global/functions/urlUtils'
 
 interface DiscordMessageProps {
   review: Review
@@ -84,7 +85,7 @@ const DiscordMessage: React.FC<DiscordMessageProps> = ({
               {review.sender.badges.map((badge, idx) => (
                 <a
                   key={badge.icon + idx}
-                  href={badge.redirectURL || '#'}
+                  href={safeExternalUrl(badge.redirectURL)}
                   target='_blank'
                   rel='noopener noreferrer'
                   className='flex items-center hover:scale-110 transition-transform'
