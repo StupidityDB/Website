@@ -3,7 +3,7 @@
     add pagination to getReviews() and implement it in the frontend
 */
 
-import { AddReview, DeleteReview, GetReviews, GetUser, LeaderboardUser, ReportReview, Review, Settings } from '@global/functions/interface'
+import { AddReview, Badge, DeleteReview, GetReviews, GetUser, LeaderboardUser, ReportReview, Review, Settings } from '@global/functions/interface'
 
 export const API_BASE_URL = 'https://manti.vendicated.dev' as string
 
@@ -171,7 +171,7 @@ export function getUserInfoByID({ discordID }: { discordID: string }): Promise<{
   discordID: string
   username: string
   profilePhoto: string
-  badges: any[]
+  badges: Badge[]
   type: number
   optedOut: boolean
 } | null> {
@@ -189,7 +189,7 @@ export function getUserInfoByID({ discordID }: { discordID: string }): Promise<{
     })
 }
 
-export function voteReview({ reviewID, token, isUpvote }: { reviewID: number; token: string; isUpvote: boolean }): Promise<any> {
+export function voteReview({ reviewID, token, isUpvote }: { reviewID: number; token: string; isUpvote: boolean }): Promise<{ success: boolean; message?: string } | null> {
   return fetch(`${API_BASE_URL}/api/reviewdb/reviews/${reviewID}/vote`, {
     method: 'POST',
     headers: {
