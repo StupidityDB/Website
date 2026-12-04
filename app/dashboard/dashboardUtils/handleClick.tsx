@@ -1,7 +1,7 @@
 import ReviewCard from '@global/app/dashboard/ReviewCard'
 import { handleDeleteReviewClick, handleReportReviewClick } from '@global/app/dashboard/dashboardUtils/reviewHandler'
 import { getReviews, searchReviews } from '@global/functions/RDBAPI'
-import { getCookieItem } from '@global/functions/cookieUtils'
+import { getToken } from '@global/functions/session'
 import { HandleClickProps, Review } from '@global/functions/interface'
 import { setQueryParameterValue } from '@global/functions/paramUtils'
 import { notify } from '@global/functions/showToast'
@@ -64,7 +64,7 @@ export const handleClick = async ({
         processReviews(res.reviews, '')
       }
     } else {
-      const res = await searchReviews({ query: value, token: getCookieItem({ key: 'rdbToken', defaultValue: '' }) })
+      const res = await searchReviews({ query: value, token: getToken() || '' })
       if (!res.success) {
         notify({ message: res.message || 'An unknown error has occurred', type: 'error' })
       } else {

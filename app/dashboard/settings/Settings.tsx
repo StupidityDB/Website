@@ -1,21 +1,24 @@
 import Toggle from '@global/app/dashboard/settings/Toggle'
 import { getRDBSettings, setRDBSettings } from '@global/functions/RDBAPI'
 import type { Settings } from '@global/functions/interface'
-import { getCookieItem } from '@global/functions/cookieUtils'
+import { useToken } from '@global/functions/session'
 import { notify } from '@global/functions/showToast'
 import React from 'react'
 import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 
 const Settings: React.FC = (): JSX.Element => {
-  const token = getCookieItem({ key: 'rdbToken', defaultValue: '' })
+  const token = useToken()
 
   const [checked, setChecked] = React.useState(false as boolean)
   const [saving, setSaving] = React.useState(false)
   const [settings, setSettings] = React.useState({} as Settings)
 
   React.useEffect(() => {
+    if (!token) return
+    let cancelled = false
     getRDBSettings({ token: token }).then((res) => {
+      if (cancelled) return
       if (!res) {
         notify({ message: 'Could not load your settings.', type: 'error' })
         return
@@ -23,9 +26,11 @@ const Settings: React.FC = (): JSX.Element => {
       setSettings(res)
       setChecked(!res.opt)
     })
+    return () => { cancelled = true }
   }, [token])
 
   function saveSettings(): void {
+    if (!token) return
     setSaving(true)
     setRDBSettings({ settings: { opt: !checked }, token: token }).then((ok) => {
       if (ok) {

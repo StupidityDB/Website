@@ -4,7 +4,7 @@ import React from 'react'
 import Link from 'next/link'
 import { FaChevronLeft, FaChevronRight, FaTrash } from 'react-icons/fa'
 import { AdminReport, banAdminUser, deleteReview, dismissAdminReports, getAdminReports } from '@global/functions/RDBAPI'
-import { getCookieItem } from '@global/functions/cookieUtils'
+import { useToken } from '@global/functions/session'
 import { notify } from '@global/functions/showToast'
 import { ToastContainer } from 'react-toastify'
 import { DEFAULT_AVATAR } from '@global/functions/constants'
@@ -12,7 +12,7 @@ import { DEFAULT_AVATAR } from '@global/functions/constants'
 const PAGE_SIZE = 20
 
 const ReportsPage = (): JSX.Element => {
-  const token = getCookieItem({ key: 'rdbToken', defaultValue: '' })
+  const token = useToken() || ''
   const [reports, setReports] = React.useState<AdminReport[]>([])
   const [page, setPage] = React.useState(0)
   const [loading, setLoading] = React.useState(true)
@@ -21,6 +21,7 @@ const ReportsPage = (): JSX.Element => {
   const [selected, setSelected] = React.useState<number[]>([])
 
   React.useEffect(() => {
+    if (!token) { setLoading(false); return }
     setLoading(true)
     getAdminReports({ token, limit: PAGE_SIZE, offset: page * PAGE_SIZE }).then(next => { setReports(next); setSelected([]) }).finally(() => setLoading(false))
   }, [page, token])

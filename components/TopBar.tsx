@@ -1,8 +1,7 @@
 'use client'
 
 import { getRdbUser } from '@global/functions/RDBAPI'
-import { GetUser } from '@global/functions/interface'
-import { clearCookies, getCookieItem, setCookieItem } from '@global/functions/cookieUtils'
+import { clearSession, refreshSession, useCurrentUser, useToken } from '@global/functions/session'
 import { IoSettingsOutline } from 'react-icons/io5'
 import { HiMenu, HiX } from 'react-icons/hi'
 import { FaDiscord, FaUser, FaGavel, FaSignOutAlt } from 'react-icons/fa'
@@ -22,24 +21,27 @@ const navLinks = [
 
 const TopBar: React.FC = (): JSX.Element => {
   const pathname = usePathname()
-  const [user, setUser] = React.useState<GetUser | null>(null)
+  const token = useToken()
+  const storedUser = useCurrentUser()
+  const [tokenRejected, setTokenRejected] = React.useState(false)
   const [dropdownVisible, setDropdownVisible] = React.useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
 
   const dropdownRef = React.useRef<HTMLDivElement>(null)
 
+  // On failure show logged out, but keep cookies so a network blip doesn't log anyone out
   React.useEffect(() => {
-    const token = getCookieItem({ key: 'rdbToken', defaultValue: null }) as string | null
+    if (!token) return
+    let cancelled = false
+    getRdbUser({ token }).then((fresh) => {
+      if (cancelled) return
+      if (fresh) refreshSession(token, fresh)
+      else setTokenRejected(true)
+    })
+    return () => { cancelled = true }
+  }, [token])
 
-    if (token) {
-      getRdbUser({ token: token }).then((user) => {
-        setUser(user)
-        setCookieItem({ key: 'rdbUserInfo', value: JSON.stringify(user) })
-      })
-    } else {
-      setUser(null)
-    }
-  }, [])
+  const user = token && !tokenRejected ? storedUser : null
 
   // Close menus on navigation
   React.useEffect(() => {
@@ -62,14 +64,8 @@ const TopBar: React.FC = (): JSX.Element => {
   }, [])
 
   const handleLogout = (): void => {
-    clearCookies().then(() => {
-      location.reload()
-    }).catch((err: Error) => {
-      console.log(err)
-      if (confirm('An error occurred while logging out. Would you like to reload anyway?')) {
-        location.reload()
-      }
-    })
+    clearSession()
+    location.reload()
   }
 
   const getUserRole = (type: number): JSX.Element => {

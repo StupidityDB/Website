@@ -2,7 +2,7 @@ import ReviewDialogContent from '@global/app/dashboard/ReviewDialogContent'
 import ConfirmationModal from '@global/app/modals/ConfirmationModal'
 import { Dialog, useDialog } from '@global/components/Dialog'
 import { ReviewCardProps } from '@global/functions/interface'
-import { getCookieItem } from '@global/functions/cookieUtils'
+import { getToken, useCurrentUser } from '@global/functions/session'
 import { voteReview } from '@global/functions/RDBAPI'
 import { notify } from '@global/functions/showToast'
 import Image from 'next/image'
@@ -18,12 +18,12 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, handleReportReviewClick
   const [score, setScore] = React.useState(review.score || 0)
   const [voting, setVoting] = React.useState(false)
 
-  const userInfo = JSON.parse(getCookieItem({ key: 'rdbUserInfo', defaultValue: '{}' }))
-  const isSender = userInfo['discordID'] === review.sender.discordID
-  const canDelete = isAdmin === UserType.Admin || userInfo['ID'] === review.sender.id
+  const currentUser = useCurrentUser()
+  const isSender = currentUser?.discordID === review.sender.discordID
+  const canDelete = isAdmin === UserType.Admin || currentUser?.ID === review.sender.id
 
   const handleVote = async (isUpvote: boolean): Promise<void> => {
-    const token = getCookieItem({ key: 'rdbToken', defaultValue: '' })
+    const token = getToken()
     if (!token) {
       notify({ message: 'Log in to vote on reviews.', type: 'error' })
       return

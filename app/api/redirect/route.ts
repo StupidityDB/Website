@@ -1,4 +1,5 @@
 import { getRdbUser } from '@global/functions/RDBAPI'
+import { SESSION_MAX_AGE_SECONDS } from '@global/functions/constants'
 
 function errorResponse(details: string, status: number): Response {
   return new Response(JSON.stringify({ error: 'Failed to log in', details }), { status })
@@ -27,8 +28,9 @@ export async function GET(request: Request): Promise<Response> {
       status: 307,
       headers: { Location: safeRedirectUrl(page, url) },
     })
-    response.headers.append('Set-Cookie', `rdbToken=${encodeURIComponent(token)}; Path=/; Secure; SameSite=Strict`)
-    response.headers.append('Set-Cookie', `rdbUserInfo=${encodeURIComponent(JSON.stringify(res))}; Path=/; Secure; SameSite=Strict`)
+    const attributes = `Path=/; Max-Age=${SESSION_MAX_AGE_SECONDS}; Secure; SameSite=Strict`
+    response.headers.append('Set-Cookie', `rdbToken=${encodeURIComponent(token)}; ${attributes}`)
+    response.headers.append('Set-Cookie', `rdbUserInfo=${encodeURIComponent(JSON.stringify(res))}; ${attributes}`)
     return response
   } catch (err: unknown) {
     console.error(err)

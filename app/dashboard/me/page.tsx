@@ -1,31 +1,9 @@
 'use client'
 
-import { getCookieItem } from '@global/functions/cookieUtils'
-
 import View from '@global/app/dashboard/me/View'
 import LoginFields from '@global/app/dashboard/LoginFields'
-import React from 'react'
+import { useToken } from '@global/functions/session'
 
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
-const Home = () => {
-  const [loggedIn, setLoggedIn] = React.useState(false)
-
-  React.useEffect(() => {
-    const token = getCookieItem({ key: 'rdbToken', defaultValue: null }) as string | null
-    if (token) {
-      setLoggedIn(true)
-    }
-  }, [])
-
-  return (
-    <>
-      {loggedIn ? (
-        <View />
-      ) : (
-        <LoginFields />
-      )}
-    </>
-  )
+export default function Page(): JSX.Element {
+  return useToken() ? <View /> : <LoginFields />
 }
-
-export default Home

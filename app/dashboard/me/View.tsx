@@ -9,34 +9,32 @@ import 'react-toastify/dist/ReactToastify.css'
 import ReviewCard from '@global/app/dashboard/ReviewCard'
 import { handleDeleteReviewClick, handleReportReviewClick } from '@global/app/dashboard/dashboardUtils/reviewHandler'
 import { getReviews } from '@global/functions/RDBAPI'
-import { getCookieItem } from '@global/functions/cookieUtils'
-import { GetUser, Review } from '@global/functions/interface'
+import { useCurrentUser } from '@global/functions/session'
+import { Review } from '@global/functions/interface'
 import { DEFAULT_AVATAR, UserType } from '@global/functions/constants'
 
 const View: React.FC = (): JSX.Element => {
-  const [user] = React.useState<GetUser | null>(() => {
-    try {
-      return JSON.parse(getCookieItem({ key: 'rdbUserInfo', defaultValue: 'null' }))
-    } catch {
-      return null
-    }
-  })
+  const user = useCurrentUser()
   const [reviews, setReviews] = React.useState<Review[]>([])
   const [loading, setLoading] = React.useState(true)
 
+  const discordID = user?.discordID
   React.useEffect(() => {
-    if (!user?.discordID) {
+    if (!discordID) {
       setLoading(false)
       return
     }
 
-    getReviews({ discordID: user.discordID }).then((res) => {
-      if (res && res.success !== false) {
-        // id 0 is the API's placeholder review
-        setReviews((res.reviews || []).filter((review) => review.id !== 0))
-      }
-    }).finally(() => setLoading(false))
-  }, [user?.discordID])
+    let cancelled = false
+    setLoading(true)
+    getReviews({ discordID }).then((res) => {
+      if (cancelled) return
+      // id 0 is the API's placeholder review
+      if (res.success) setReviews(res.reviews.filter((review) => review.id !== 0))
+      setLoading(false)
+    })
+    return () => { cancelled = true }
+  }, [discordID])
 
   // You own this profile, so any review on it can be deleted; on success drop it from the list
   const handleDelete = async (reviewId: number, discordId: string): Promise<boolean> => {

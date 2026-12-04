@@ -5,13 +5,13 @@ import 'react-toastify/dist/ReactToastify.css'
 import { FaSearch, FaListUl } from 'react-icons/fa'
 
 import { handleClick } from '@global/app/dashboard/dashboardUtils/handleClick'
-import useAdminState from '@global/app/dashboard/dashboardUtils/useAdminState'
+import { useCurrentUser } from '@global/functions/session'
 import useInputValueState from '@global/app/dashboard/dashboardUtils/useInputValueState'
 import { getQueryParameterValue } from '@global/functions/paramUtils'
 import { UserType } from '@global/functions/constants'
 
 const Dashboard: React.FC = (): JSX.Element => {
-  const admin = useAdminState()
+  const admin = useCurrentUser()?.type
   const [isMounted, setIsMounted] = React.useState(false)
   const [loading, setLoading] = React.useState(false)
   const [reviews, setReviews] = React.useState<JSX.Element[]>([])

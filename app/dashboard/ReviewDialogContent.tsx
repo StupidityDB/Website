@@ -1,5 +1,5 @@
 import { ReviewDialogContentProps } from '@global/functions/interface'
-import { getCookieItem } from '@global/functions/cookieUtils'
+import { useCurrentUser } from '@global/functions/session'
 import Image from 'next/image'
 import React from 'react'
 import { DEFAULT_AVATAR, UserType } from '@global/functions/constants'
@@ -11,7 +11,8 @@ const ReviewDialogContent: React.FC<ReviewDialogContentProps> = ({
   closeDialog,
   isAdmin,
 }): JSX.Element => {
-  const canDelete = isAdmin === UserType.Admin || JSON.parse(getCookieItem({ key: 'rdbUserInfo', defaultValue: '{}' }))['ID'] === review.sender.id
+  const currentUser = useCurrentUser()
+  const canDelete = isAdmin === UserType.Admin || currentUser?.ID === review.sender.id
   const [confirmingDelete, setConfirmingDelete] = React.useState(false)
   const [deleting, setDeleting] = React.useState(false)
 

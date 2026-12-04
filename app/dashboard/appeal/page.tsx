@@ -5,17 +5,16 @@ import ConfirmationModal from '@global/app/modals/ConfirmationModal'
 import { Dialog, useDialog } from '@global/components/Dialog'
 import LabelledInput from '@global/components/LabelledInput'
 import { submitRDBAppeal } from '@global/functions/RDBAPI'
-import { getCookieItem } from '@global/functions/cookieUtils'
-import { GetUser } from '@global/functions/interface'
+import { useCurrentUser, useToken } from '@global/functions/session'
 import { notify } from '@global/functions/showToast'
 import React from 'react'
 import { ToastContainer } from 'react-toastify'
 import { UserType } from '@global/functions/constants'
 
 const Home = (): JSX.Element => {
-  const user = JSON.parse(getCookieItem({ key: 'rdbUserInfo', defaultValue: null })) as GetUser | null
+  const user = useCurrentUser()
   const { isOpen, content, openDialog, closeDialog } = useDialog()
-  const token = getCookieItem({ key: 'rdbToken', defaultValue: null }) as string | null
+  const token = useToken()
   const [appealText, setAppealText] = React.useState('')
 
   const isBanned = !!user?.banInfo || user?.type === UserType.Banned

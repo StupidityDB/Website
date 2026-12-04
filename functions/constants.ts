@@ -6,6 +6,9 @@ export const DISCORD_LOGIN_URL = 'https://discord.com/api/oauth2/authorize?clien
 
 export const DEFAULT_AVATAR = '/defaultAvatar.png'
 
+export const SESSION_DAYS = 3
+export const SESSION_MAX_AGE_SECONDS = SESSION_DAYS * 24 * 60 * 60
+
 export const UserType = {
   Banned: -1,
   User: 0,

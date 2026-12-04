@@ -2,52 +2,41 @@
 
 import React from 'react'
 import { useSearchParams } from 'next/navigation'
-import { getCookieItem } from '@global/functions/cookieUtils'
+import { useToken } from '@global/functions/session'
 import { oauthGithub } from '@global/functions/RDBAPI'
 import NoSSR from '@global/components/NoSSR'
 
-function GithubAuth(): JSX.Element{
-  const token = getCookieItem({ key: 'rdbToken', defaultValue: null }) as string | null
+function GithubAuth(): JSX.Element {
+  const token = useToken()
+  const code = useSearchParams().get('code') || ''
   const [state, setState] = React.useState('Linking...')
+  // The OAuth code is single-use
+  const started = React.useRef(false)
 
-  const searchParams = useSearchParams()
+  React.useEffect(() => {
+    if (!token || !code || started.current) return
+    started.current = true
 
-  const code = searchParams.get('code') || ''
-  if (!token || !code) {
-    return (
-      <div className='flex-1 flex justify-center items-center py-12'>
-        <> {
-          (token) ? 'Code not found' : 'You must to be logged in to link your GitHub account'
-        } </>
-      </div>
-    )
-  }
-
-
-  oauthGithub({ token: token, code: code }).then((res) => {
-    if (res.success) {
-      setState('Linked successfully, redirecting...')
-
-      setTimeout(() => {
-        window.location.href = '/dashboard/settings'
-      }, 1000)
-    } else {
-      setState('Error linking GitHub account')
-      setTimeout(() => {
-        window.location.href = '/dashboard/'
-      })
-    }
-  })
+    let redirectTimer: ReturnType<typeof setTimeout> | undefined
+    oauthGithub({ token, code }).then((res) => {
+      if (res.success) {
+        setState('Linked successfully, redirecting...')
+        redirectTimer = setTimeout(() => { window.location.href = '/dashboard/settings' }, 1000)
+      } else {
+        setState(res.message || 'Error linking GitHub account')
+        redirectTimer = setTimeout(() => { window.location.href = '/dashboard/' }, 3000)
+      }
+    })
+    return () => clearTimeout(redirectTimer)
+  }, [token, code])
 
   return (
     <div className='flex-1 flex justify-center items-center py-12'>
-      <> {state} </>
+      {!token ? 'You must be logged in to link your GitHub account' : !code ? 'Code not found' : state}
     </div>
   )
 }
 
-// gosh I hate you nextjs why's disabling ssr so hard
-// theres probably better way to do this without CSR but this is probably fine for now
 const StaticGithubAuth = (): JSX.Element => (
   <NoSSR>
     <GithubAuth />

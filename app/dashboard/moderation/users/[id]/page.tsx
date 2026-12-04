@@ -9,19 +9,20 @@ import { useParams } from 'next/navigation'
 import { FaBan, FaCheck, FaTrash } from 'react-icons/fa'
 import { AdminUser, deleteReview, getAdminUser, getAdminUserReviews, updateAdminUser } from '@global/functions/RDBAPI'
 import { Review } from '@global/functions/interface'
-import { getCookieItem } from '@global/functions/cookieUtils'
+import { useToken } from '@global/functions/session'
 import { notify } from '@global/functions/showToast'
 import { ToastContainer } from 'react-toastify'
 import { DEFAULT_AVATAR, UserType } from '@global/functions/constants'
 
 const UserModerationPage = (): JSX.Element => {
   const { id } = useParams<{ id: string }>()
-  const token = getCookieItem({ key: 'rdbToken', defaultValue: '' })
+  const token = useToken() || ''
   const [user, setUser] = React.useState<AdminUser | null>(null)
   const [reviews, setReviews] = React.useState<Review[]>([])
   const [reviewCount, setReviewCount] = React.useState(0)
 
   React.useEffect(() => {
+    if (!token) return
     getAdminUser({ id, token }).then(async found => {
       setUser(found)
       if (found) {

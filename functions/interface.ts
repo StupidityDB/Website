@@ -154,17 +154,6 @@ export interface UseDialog {
   closeDialog: () => void;
 }
 
-/* cookie func props */
-export interface SetCookieItemParams {
-  key: string;
-  value: string;
-}
-
-export interface GetCookieItemParams {
-  key: string;
-  defaultValue?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-}
-
 /* rdb user settings */
 export interface Settings {
   DiscordID: string | null;

@@ -9,9 +9,9 @@ import { ToastContainer } from 'react-toastify'
 import { FaDiscord, FaPaperPlane, FaCode, FaCheck, FaExclamationTriangle } from 'react-icons/fa'
 import 'react-toastify/dist/ReactToastify.css'
 
-import { getCookieItem } from '@global/functions/cookieUtils'
+import { getToken, useCurrentUser, useToken } from '@global/functions/session'
 import { getReviews, getUserInfoByID, addReview, deleteReview, reportReview, voteReview, getReviewVotes } from '@global/functions/RDBAPI'
-import { Badge, GetUser, Review, UserProfile } from '@global/functions/interface'
+import { Badge, Review, UserProfile } from '@global/functions/interface'
 import { notify } from '@global/functions/showToast'
 import { safeExternalUrl } from '@global/functions/urlUtils'
 import DiscordMessage from '@global/components/DiscordMessage'
@@ -33,21 +33,8 @@ const ProfilePage: React.FC = () => {
   const [copied, setCopied] = React.useState(false)
 
   // Current logged in user info
-  const [token, setToken] = React.useState<string | null>(null)
-  const [currentUser, setCurrentUser] = React.useState<GetUser | null>(null)
-
-  React.useEffect(() => {
-    const t = getCookieItem({ key: 'rdbToken', defaultValue: null })
-    setToken(t)
-    const userInfo = getCookieItem({ key: 'rdbUserInfo', defaultValue: null })
-    if (userInfo) {
-      try {
-        setCurrentUser(JSON.parse(userInfo))
-      } catch (e) {
-        console.error(e)
-      }
-    }
-  }, [])
+  const token = useToken()
+  const currentUser = useCurrentUser()
 
   // Load all page data
   const loadData = async (): Promise<void> => {
@@ -84,7 +71,7 @@ const ProfilePage: React.FC = () => {
       }
 
       // 3. Fetch votes if user is logged in
-      const activeToken = getCookieItem({ key: 'rdbToken', defaultValue: null })
+      const activeToken = getToken()
       if (activeToken) {
         const votesRes = await getReviewVotes({ discordID, token: activeToken })
         if (votesRes && votesRes.success) {

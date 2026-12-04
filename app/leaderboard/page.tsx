@@ -21,7 +21,7 @@ export default async function Leaderboard(): Promise<JSX.Element> {
       </div>
 
       {leaderboard.length === 0 && (
-        <p className='card p-5 text-sm text-slate-400 gg-normal'>The leaderboard is unavailable right now.</p>
+        <p className='card p-5 text-sm text-slate-400 gg-normal'>Nobody is on the leaderboard yet.</p>
       )}
 
       <ol className='flex flex-col gap-2 pb-2'>
