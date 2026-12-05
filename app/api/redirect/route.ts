@@ -37,5 +37,3 @@ export async function GET(request: Request): Promise<Response> {
     return errorResponse(err instanceof Error ? err.message : `An unexpected error occurred. ${support}`, 500)
   }
 }
-
-export const runtime = 'edge'

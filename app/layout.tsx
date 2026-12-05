@@ -2,6 +2,7 @@ import '@global/app/globals.css'
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { SITE_URL } from '@global/functions/constants'
+import type { JSX } from 'react'
 
 const ggSans = localFont({
   src: [

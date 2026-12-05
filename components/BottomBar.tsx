@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type JSX } from 'react'
 
 const BottomBar: React.FC = (): JSX.Element => {
   return (

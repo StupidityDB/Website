@@ -1,4 +1,4 @@
-import { Suspense } from 'react'
+import { Suspense, type JSX } from 'react'
 import BottomBar from '@global/components/BottomBar'
 import LoadingSkeleton from '@global/components/LoadingSkeleton'
 import SiteProviders from '@global/components/SiteProviders'

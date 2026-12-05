@@ -3,7 +3,7 @@ import { getRDBSettings, setRDBSettings } from '@global/functions/RDBAPI'
 import type { Settings } from '@global/functions/interface'
 import { useToken } from '@global/functions/session'
 import { notify } from '@global/functions/showToast'
-import React from 'react'
+import React, { type JSX } from 'react'
 
 const Settings: React.FC = (): JSX.Element => {
   const token = useToken()

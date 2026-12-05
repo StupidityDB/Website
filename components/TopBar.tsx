@@ -8,7 +8,7 @@ import { FaUser, FaGavel, FaSignOutAlt } from 'react-icons/fa'
 
 import Image from 'next/image'
 import Link from 'next/link'
-import React from 'react'
+import React, { type JSX } from 'react'
 import { usePathname } from 'next/navigation'
 import { UserType } from '@global/functions/constants'
 import Avatar from '@global/components/Avatar'

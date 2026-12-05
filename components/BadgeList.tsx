@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { Badge } from '@global/functions/interface'
 import { safeExternalUrl } from '@global/functions/urlUtils'
+import type { JSX } from 'react'
 
 interface BadgeListProps {
   badges?: Badge[] | null

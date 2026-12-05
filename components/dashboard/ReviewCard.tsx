@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type JSX } from 'react'
 import { FaChevronUp, FaChevronDown, FaFlag, FaTrash, FaInfoCircle } from 'react-icons/fa'
 import ReviewDialogContent from '@global/components/dashboard/ReviewDialogContent'
 import { Dialog, useDialog } from '@global/components/Dialog'

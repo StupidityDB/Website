@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type JSX } from 'react'
 import Image from 'next/image'
 import { FaDownload, FaExternalLinkAlt } from 'react-icons/fa'
 

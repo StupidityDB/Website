@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { type JSX } from 'react'
 import DiscordLoginButton from '@global/components/DiscordLoginButton'
 
 const LoginFields: React.FC = (): JSX.Element => {

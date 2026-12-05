@@ -1,4 +1,5 @@
 import DownloadCard from '@global/components/DownloadCard'
+import type { JSX } from 'react'
 
 const platforms = [
   {

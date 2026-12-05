@@ -1,9 +1,10 @@
 import { getLeaderboard } from '@global/functions/RDBAPI'
 import Link from 'next/link'
 import Avatar from '@global/components/Avatar'
+import type { JSX } from 'react'
 
-// Rendered per request so rankings stay current. The API call itself is cached for 5 minutes.
-export const runtime = 'edge'
+// Rendered per request so rankings stay current
+export const dynamic = 'force-dynamic'
 
 const rankStyles: Record<number, string> = {
   0: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30',

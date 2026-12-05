@@ -1,8 +1,6 @@
 'use client'
 
-export const runtime = 'edge'
-
-import React from 'react'
+import React, { type JSX } from 'react'
 import { useConfirm } from '@global/components/ConfirmProvider'
 import { useParams } from 'next/navigation'
 import { FaBan, FaCheck, FaTrash } from 'react-icons/fa'

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import type { JSX } from 'react'
 
 export const metadata: Metadata = {
   robots: { index: false },

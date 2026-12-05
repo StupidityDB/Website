@@ -22,5 +22,3 @@ export async function GET(): Promise<Response> {
     return Response.json({ error: 'Metrics unavailable' }, { status: 502 })
   }
 }
-
-export const runtime = 'edge'

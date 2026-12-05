@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import React from 'react'
+import React, { type JSX } from 'react'
 
 const Introduction: React.FC = (): JSX.Element => (
   <div className='flex flex-col gap-5 items-center text-center'>

@@ -1,7 +1,7 @@
 import { MetricsDisplayProps } from '@global/functions/interface'
 import { numberWithCommas } from '@global/functions/numberUtils'
 
-import React from 'react'
+import React, { type JSX } from 'react'
 
 const MetricsDisplay: React.FC<MetricsDisplayProps> = ({ reviewCount, userCount }): JSX.Element => {
   const stats = [

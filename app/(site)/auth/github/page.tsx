@@ -1,12 +1,13 @@
 'use client'
 
-import React from 'react'
-import { useSearchParams } from 'next/navigation'
+import React, { type JSX } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useToken } from '@global/functions/session'
 import { oauthGithub } from '@global/functions/RDBAPI'
 import NoSSR from '@global/components/NoSSR'
 
 function GithubAuth(): JSX.Element {
+  const router = useRouter()
   const token = useToken()
   const code = useSearchParams().get('code') || ''
   const [state, setState] = React.useState('Linking...')
@@ -22,17 +23,17 @@ function GithubAuth(): JSX.Element {
       if (res.success) {
         setState('Linked successfully, redirecting...')
         redirectTimer = setTimeout(() => {
-          window.location.href = '/dashboard/settings'
+          router.replace('/dashboard/settings')
         }, 1000)
       } else {
         setState(res.message || 'Error linking GitHub account')
         redirectTimer = setTimeout(() => {
-          window.location.href = '/dashboard/'
+          router.replace('/dashboard')
         }, 3000)
       }
     })
     return () => clearTimeout(redirectTimer)
-  }, [token, code])
+  }, [token, code, router])
 
   return (
     <div className='flex-1 flex justify-center items-center py-12'>

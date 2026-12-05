@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { DEFAULT_AVATAR } from '@global/functions/constants'
+import type { JSX } from 'react'
 
 interface AvatarProps {
   src?: string | null

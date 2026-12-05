@@ -1,7 +1,7 @@
 'use client'
-
 import { formatReviewTimestamp } from '@global/functions/dateUtils'
 import { useHydrated } from '@global/functions/useHydrated'
+import type { JSX } from 'react'
 
 // Browser-only so times use the viewer's timezone
 export default function ReviewTime({

@@ -1,9 +1,9 @@
 'use client'
-
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { UserType } from '@global/functions/constants'
 import { useCurrentUser } from '@global/functions/session'
+import type { JSX } from 'react'
 
 export default function ModerationLayout({ children }: { children: React.ReactNode }): JSX.Element {
   const pathname = usePathname()

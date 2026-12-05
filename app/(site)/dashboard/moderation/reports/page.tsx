@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { type JSX } from 'react'
 import Link from 'next/link'
 import { FaChevronLeft, FaChevronRight, FaTrash } from 'react-icons/fa'
 import { useConfirm } from '@global/components/ConfirmProvider'

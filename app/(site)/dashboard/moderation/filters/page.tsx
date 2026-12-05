@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { type JSX } from 'react'
 import { useConfirm } from '@global/components/ConfirmProvider'
 import { AdminFilters, getAdminFilters, updateAdminFilter } from '@global/functions/RDBAPI'
 import { useToken } from '@global/functions/session'

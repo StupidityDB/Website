@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { type JSX } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { AiOutlineLoading3Quarters } from 'react-icons/ai'
 import { FaSearch, FaListUl } from 'react-icons/fa'

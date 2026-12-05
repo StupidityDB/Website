@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { type JSX } from 'react'
 import Avatar from '@global/components/Avatar'
 import BadgeList from '@global/components/BadgeList'
 import { Review } from '@global/functions/interface'

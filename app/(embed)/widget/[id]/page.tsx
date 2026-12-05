@@ -5,17 +5,18 @@ import { DEFAULT_AVATAR, SITE_URL } from '@global/functions/constants'
 import { isDiscordID, loadProfile } from '@global/functions/profileData'
 import Avatar from '@global/components/Avatar'
 import ReviewMessage from '@global/components/ReviewMessage'
+import type { JSX } from 'react'
 
-export const runtime = 'edge'
 export const dynamic = 'force-dynamic'
 
 interface WidgetPageProps {
-  params: { id: string }
-  searchParams: { scale?: string }
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ scale?: string }>
 }
 
 export default async function WidgetPage({ params, searchParams }: WidgetPageProps): Promise<JSX.Element> {
-  const discordID = params.id
+  const { id: discordID } = await params
+  const { scale: scaleParam } = await searchParams
   if (!isDiscordID(discordID)) notFound()
 
   const { profile: found, reviews, reviewCount } = await loadProfile(discordID)
@@ -27,7 +28,7 @@ export default async function WidgetPage({ params, searchParams }: WidgetPagePro
     type: 0,
     optedOut: false,
   }
-  const parsedScale = parseFloat(searchParams.scale ?? '')
+  const parsedScale = parseFloat(scaleParam ?? '')
   const scale = Number.isFinite(parsedScale) ? Math.min(Math.max(parsedScale, 0.5), 2) : 1
 
   return (

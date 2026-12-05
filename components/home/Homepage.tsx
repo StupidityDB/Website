@@ -4,7 +4,7 @@ import { useMetrics } from '@global/functions/useMetrics'
 
 import Introduction from '@global/components/home/Introduction'
 import MetricsDisplay from '@global/components/home/MetricsDisplay'
-import React from 'react'
+import React, { type JSX } from 'react'
 
 const Homepage: React.FC = (): JSX.Element => {
   const metrics = useMetrics()

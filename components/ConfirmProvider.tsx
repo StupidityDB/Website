@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { type JSX } from 'react'
 import { usePathname } from 'next/navigation'
 import ConfirmationModal from '@global/components/ConfirmationModal'
 import { Dialog } from '@global/components/Dialog'

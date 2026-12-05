@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import React from 'react'
+import React, { type JSX } from 'react'
 import { FaFlag, FaIdBadge, FaSearch, FaShieldAlt } from 'react-icons/fa'
 
 const ModerationHome = (): JSX.Element => {

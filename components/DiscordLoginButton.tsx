@@ -1,5 +1,6 @@
 import { FaDiscord } from 'react-icons/fa'
 import { DISCORD_LOGIN_URL } from '@global/functions/constants'
+import type { JSX } from 'react'
 
 interface DiscordLoginButtonProps {
   label?: string

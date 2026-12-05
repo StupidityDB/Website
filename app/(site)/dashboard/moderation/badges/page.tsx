@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { type JSX } from 'react'
 import Image from 'next/image'
 import { useConfirm } from '@global/components/ConfirmProvider'
 import { AdminBadge, addAdminBadge, deleteAdminBadge, getAdminBadges } from '@global/functions/RDBAPI'

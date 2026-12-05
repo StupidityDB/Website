@@ -1,3 +1,4 @@
+import type { JSX } from 'react'
 interface ToggleProps {
   checked: boolean
   onChange: (_checked: boolean) => void

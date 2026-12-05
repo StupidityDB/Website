@@ -2,41 +2,45 @@
   "name": "reviewdb-website",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "next dev -p 8080",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
-    "lint:fix": "next lint --fix",
+    "lint": "eslint app components functions",
+    "lint:fix": "eslint app components functions --fix",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write app components functions *.js *.json README.md",
-    "format:check": "prettier --check app components functions *.js *.json README.md"
+    "format": "prettier --write app components functions *.js *.mjs *.ts *.json *.jsonc README.md",
+    "format:check": "prettier --check app components functions *.js *.mjs *.ts *.json *.jsonc README.md",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "js-cookie": "^3.0.7",
-    "next": "14.2.24",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "react-icons": "^5.3.0",
-    "react-toastify": "^10.0.6"
+    "react-toastify": "^11.2.0"
   },
   "devDependencies": {
-    "@cloudflare/next-on-pages": "^1.13.16",
+    "@opennextjs/cloudflare": "1.20.20",
     "@types/js-cookie": "^3.0.6",
-    "@types/node": "20.17.19",
-    "@types/react": "18.3.12",
-    "@types/react-dom": "18.3.1",
-    "@typescript-eslint/eslint-plugin": "^7.18.0",
-    "@typescript-eslint/parser": "^7.18.0",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "autoprefixer": "10.4.20",
-    "eslint": "8.57.1",
-    "eslint-config-next": "14.2.24",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.0",
     "eslint-config-prettier": "^10.1.9",
     "postcss": "8.4.49",
     "prettier": "^3.10.2",
     "tailwind-scrollbar": "^3.1.0",
     "tailwindcss": "3.4.17",
     "typescript": "5.6.3",
-    "vercel": "^54.4.1"
+    "wrangler": "^4.171.0"
   }
 }
