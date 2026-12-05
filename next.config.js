@@ -1,10 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  eslint: {
-    dirs: ['app', 'components', 'functions'],
-  },
   images: {
-    // Avatars and badges come from many hosts, and Cloudflare Pages doesn't run Next's image optimizer
+    // Avatars and badges come from many hosts, so images are served as-is
     unoptimized: true,
   },
   async redirects() {
@@ -25,3 +22,5 @@ const nextConfig = {
 }
 
 module.exports = nextConfig
+
+import('@opennextjs/cloudflare').then((m) => m.initOpenNextCloudflareForDev())

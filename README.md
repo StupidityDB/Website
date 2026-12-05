@@ -4,19 +4,21 @@ The website for [ReviewDB](https://reviewdb.mantikafasi.dev): public review page
 
 ## Development
 
-Requires Node 20+ and pnpm.
+Requires Node 22.12+ and pnpm.
 
 ```bash
 pnpm install
 pnpm dev        # http://localhost:8080
 ```
 
-| Script           |                      |
-| ---------------- | -------------------- |
-| `pnpm build`     | Production build     |
-| `pnpm lint`      | ESLint               |
-| `pnpm typecheck` | TypeScript, no emit  |
-| `pnpm format`    | Format with Prettier |
+| Script            |                                                     |
+| ----------------- | --------------------------------------------------- |
+| `pnpm build`      | Production build                                    |
+| `pnpm lint`       | ESLint                                              |
+| `pnpm typecheck`  | TypeScript, no emit                                 |
+| `pnpm format`     | Format with Prettier                                |
+| `pnpm preview`    | Build for Cloudflare and run it locally in Wrangler |
+| `pnpm run deploy` | Build for Cloudflare and deploy the Worker          |
 
 ## Layout
 
@@ -28,4 +30,4 @@ pnpm dev        # http://localhost:8080
 
 ## Deployment
 
-Deployed to Cloudflare Pages with `@cloudflare/next-on-pages`. Every dynamically rendered route must export `runtime = 'edge'`.
+Deployed to Cloudflare Workers with the [OpenNext adapter](https://opennext.js.org/cloudflare). The Worker is configured in `wrangler.jsonc`. Build with `pnpm exec opennextjs-cloudflare build` and deploy with `pnpm exec opennextjs-cloudflare deploy`, or run both with `pnpm run deploy`. Routes use the default Node.js runtime, so don't add `runtime = 'edge'`.
