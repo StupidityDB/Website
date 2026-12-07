@@ -2,67 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
-/* gg sans — one family, real weights, so bold/italic combine correctly */
-@font-face {
-  font-family: 'gg sans';
-  src: url('/fonts/ggsans-Normal.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'gg sans';
-  src: url('/fonts/ggsans-NormalItalic.woff2') format('woff2');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'gg sans';
-  src: url('/fonts/ggsans-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'gg sans';
-  src: url('/fonts/ggsans-Semibold.woff2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'gg sans';
-  src: url('/fonts/ggsans-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* Legacy font helpers — now map to weights of the single family */
-.gg-normal {
-  font-family: 'gg sans', system-ui, sans-serif;
-  font-weight: 400;
-}
-.gg-medium {
-  font-family: 'gg sans', system-ui, sans-serif;
-  font-weight: 500;
-}
-.gg-italic {
-  font-family: 'gg sans', system-ui, sans-serif;
-  font-style: italic;
-}
-.gg-semibold {
-  font-family: 'gg sans', system-ui, sans-serif;
-  font-weight: 600;
-}
-.gg-bold {
-  font-family: 'gg sans', system-ui, sans-serif;
-  font-weight: 700;
+@media (prefers-reduced-motion: reduce) {
+  /* Spinners keep turning so loading stays visible */
+  *:not(.animate-spin),
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @layer base {
@@ -81,19 +29,6 @@
     @apply bg-surface-2 border border-white/5 rounded-xl shadow-lg;
   }
 
-  /* Legacy alias, kept for anything still using it */
-  .sectionBackground {
-    @apply bg-surface-2 border border-white/5 backdrop-blur-sm;
-  }
-
-  .headerText {
-    @apply lg:text-3xl text-2xl font-semibold text-white;
-  }
-
-  .metricsText {
-    @apply flex justify-around items-center w-full text-2xl text-slate-200;
-  }
-
   .input {
     @apply w-full px-4 py-2.5 bg-surface-0 text-slate-100 placeholder-slate-500 border border-white/10 rounded-lg outline-none transition-colors
       focus:border-blurple focus:ring-2 focus:ring-blurple/40;
@@ -102,6 +37,10 @@
   .input:disabled,
   .input[disabled] {
     @apply bg-surface-2 text-slate-400 cursor-not-allowed;
+  }
+
+  .input[readonly] {
+    @apply bg-surface-2 text-slate-400;
   }
 
   .button {
@@ -125,6 +64,25 @@
     @apply inline-flex items-center justify-center gap-2 bg-red-500/90 hover:bg-red-600 text-white font-semibold
       px-4 py-2 rounded-lg transition-colors duration-150 cursor-pointer select-none
       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400/60;
+  }
+
+  .button-warning {
+    @apply inline-flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-700 text-white font-semibold
+      px-4 py-2 rounded-lg transition-colors duration-150 cursor-pointer select-none
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/60;
+  }
+
+  .button-success {
+    @apply inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold
+      px-4 py-2 rounded-lg transition-colors duration-150 cursor-pointer select-none
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60;
+  }
+
+  .button-secondary:disabled,
+  .button-danger:disabled,
+  .button-warning:disabled,
+  .button-success:disabled {
+    @apply opacity-50 cursor-not-allowed;
   }
 
   .link {

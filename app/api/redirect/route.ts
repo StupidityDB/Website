@@ -1,46 +1,39 @@
 import { getRdbUser } from '@global/functions/RDBAPI'
-import { GetUser } from '@global/functions/interface'
+import { SESSION_MAX_AGE_SECONDS } from '@global/functions/constants'
 
-export async function GET(request: Request): Promise<Response | undefined> {
-  const url = new URL(request.url)
-  let token = url.searchParams.get('token') || ''
-  const page = url.searchParams.get('page') || 'dashboard'
-
-  try {
-    if (!token) return new Response(JSON.stringify({ error: 'Failed to log in', details: `You did not provide a token. Please try again, or join our Discord server for support: ${request.headers.get('host')!}/discord` }), { status: 400 })
-    token = decodeURIComponent(token)
-
-    const res: GetUser = await getRdbUser({ token: token })
-
-    if (res) {
-      let response = new Response(null, {
-        status: 307,
-        headers: {
-          'Location': `/${page}`,
-        },
-      })
-
-      // Clone the response so we can add headers
-      response = new Response(response.body, response)
-      response.headers.append('Set-Cookie', `rdbToken=${token}; Path=/; Secure; SameSite=Strict`)
-      response.headers.append('Set-Cookie', `rdbUserInfo=${encodeURIComponent(JSON.stringify(res))}; Path=/; Secure; SameSite=Strict`)
-
-      return response
-    } else {
-      return new Response(JSON.stringify({ error: 'Failed to log in', details: `You potentially provided an invalid token. Please try again, or join our Discord server for support: ${request.headers.get('host')!}/discord` }), { status: 401 })
-    }
-
-  } catch (err: unknown) {
-    if (err instanceof Error) {
-      console.log(err)
-      return new Response(JSON.stringify({ error: 'Failed to log in', details: err.message }), { status: 500 })
-    } else {
-      console.log('Unexpected error:', err)
-    }
-  }
-
-  // Add an ending return statement to handle the case where none of the conditions are met.
-  return new Response(JSON.stringify({ error: 'Failed to log in', details: `An unexpected error occurred. Please try again, or join our Discord server for support: ${request.headers.get('host')!}/discord` }), { status: 500 })
+function errorResponse(details: string, status: number): Response {
+  return new Response(JSON.stringify({ error: 'Failed to log in', details }), { status })
 }
 
-export const runtime = 'edge'
+// Reject targets that resolve off-site, e.g. "//evil.com"
+function safeRedirectUrl(page: string, requestUrl: URL): string {
+  const target = new URL(`/${page}`, requestUrl)
+  return target.origin === requestUrl.origin ? target.href : new URL('/dashboard', requestUrl).href
+}
+
+export async function GET(request: Request): Promise<Response> {
+  const url = new URL(request.url)
+  // searchParams.get already decodes the token
+  const token = url.searchParams.get('token') || ''
+  const page = url.searchParams.get('page') || 'dashboard'
+  const support = `Please try again, or join our Discord server for support: ${url.host}/discord`
+
+  if (!token) return errorResponse(`You did not provide a token. ${support}`, 400)
+
+  try {
+    const res = await getRdbUser({ token })
+    if (!res?.discordID) return errorResponse(`You potentially provided an invalid token. ${support}`, 401)
+
+    const response = new Response(null, {
+      status: 307,
+      headers: { Location: safeRedirectUrl(page, url) },
+    })
+    const attributes = `Path=/; Max-Age=${SESSION_MAX_AGE_SECONDS}; Secure; SameSite=Strict`
+    response.headers.append('Set-Cookie', `rdbToken=${encodeURIComponent(token)}; ${attributes}`)
+    response.headers.append('Set-Cookie', `rdbUserInfo=${encodeURIComponent(JSON.stringify(res))}; ${attributes}`)
+    return response
+  } catch (err: unknown) {
+    console.error(err)
+    return errorResponse(err instanceof Error ? err.message : `An unexpected error occurred. ${support}`, 500)
+  }
+}

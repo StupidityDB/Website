@@ -1,52 +1,47 @@
 import '@global/app/globals.css'
-import Loading from '@global/app/loading'
-import LayoutWrapper from '@global/components/LayoutWrapper'
-import { Suspense } from 'react'
+import type { Metadata, Viewport } from 'next'
+import localFont from 'next/font/local'
+import { SITE_URL } from '@global/functions/constants'
+import type { JSX } from 'react'
 
-const metaText = {
-  title: 'ReviewDB',
-  description: 'Leave reviews on any Discord profile!',
-  theme: '#0284c7',
-  metaImage: '/meta.png',
-  website: 'https://reviewdb.mantikafasi.dev/',
+const ggSans = localFont({
+  src: [
+    { path: './fonts/ggsans-Normal.woff2', weight: '400', style: 'normal' },
+    { path: './fonts/ggsans-Medium.woff2', weight: '500', style: 'normal' },
+    { path: './fonts/ggsans-Semibold.woff2', weight: '600', style: 'normal' },
+    { path: './fonts/ggsans-Bold.woff2', weight: '700', style: 'normal' },
+  ],
+  variable: '--font-gg-sans',
+})
+
+// Only the header tagline is italic, so it isn't preloaded
+const ggSansItalic = localFont({
+  src: './fonts/ggsans-NormalItalic.woff2',
+  weight: '400',
+  style: 'italic',
+  variable: '--font-gg-sans-italic',
+  preload: false,
+})
+
+const title = 'ReviewDB'
+const description = 'Leave reviews on any Discord profile!'
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: { default: title, template: `%s | ${title}` },
+  description,
+  openGraph: { type: 'website', siteName: title, title, description, images: ['/meta.png'] },
+  twitter: { card: 'summary_large_image', title, description, images: ['/meta.png'] },
 }
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}): JSX.Element {
+export const viewport: Viewport = {
+  themeColor: '#0284c7',
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }): JSX.Element {
   return (
-    <html className='bg-surface-1' lang='en'>
-      <head>
-        <meta charSet='utf-8' />
-        <meta content='IE=edge' httpEquiv='X-UA-Compatible' />
-        <meta content='width=device-width, initial-scale=1' name='viewport' />
-        <meta content={metaText.title} name='title' />
-        <meta content={metaText.description} name='description' />
-        <meta content={metaText.theme} name='theme-color' />
-        <meta content={metaText.theme} name='msapplication-navbutton-color' />
-        <meta content={metaText.theme} name='apple-mobile-web-app-status-bar-style' />
-
-        <meta property='og:type' content='website' />
-        <meta property='og:url' content={metaText.website} />
-        <meta property='og:title' content={metaText.title} />
-        <meta property='og:description' content={metaText.description} />
-        <meta property='og:image' content={metaText.metaImage} />
-
-        <meta property='twitter:card' content='summary_large_image' />
-        <meta property='twitter:url' content={metaText.website} />
-        <meta property='twitter:title' content={metaText.title} />
-        <meta property='twitter:description' content={metaText.description} />
-        <meta property='twitter:image' content={metaText.metaImage} />
-
-        <link rel='icon' href='/favicon.ico' />
-      </head>
-      <body className='h-dvh text-slate-100 font-sans antialiased'>
-        <LayoutWrapper>
-          <Suspense fallback={<Loading />}>{children}</Suspense>
-        </LayoutWrapper>
-      </body>
+    <html className={`${ggSans.variable} ${ggSansItalic.variable} bg-surface-1`} lang='en'>
+      <body className='h-dvh text-slate-100 font-sans antialiased'>{children}</body>
     </html>
   )
 }

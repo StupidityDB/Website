@@ -1,0 +1,8 @@
+allowBuilds:
+  esbuild: true
+  sharp: false
+  unrs-resolver: false
+  workerd: true
+# @node-minify pins a terser with a known advisory
+overrides:
+  '@node-minify/terser>terser': ^5.51.3

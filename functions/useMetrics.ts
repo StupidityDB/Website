@@ -1,81 +1,48 @@
 import React from 'react'
-import { RdbMetrics, MetricsObject } from '@global/functions/interface'
+import { MetricsObject } from '@global/functions/interface'
 
-export function useMetrics(): RdbMetrics {
-  const [rdbMetrics, setRdbMetrics] = React.useState<RdbMetrics>({
-    currentReviewCount: 0,
-    currentUsersCount: 0,
-    currentRequestsCount: 0,
-    targetReviewCount: 0,
-    targetUsersCount: 0,
-    targetRequestsCount: 0,
-  })
+const ANIMATION_MS = 1500
+const easeOutCubic = (t: number): number => 1 - Math.pow(1 - t, 3)
 
-  // Fetch the metrics from the API when the component mounts
+// Site totals, counting up from 0 once loaded
+export function useMetrics(): { reviews: number; users: number } {
+  const [counts, setCounts] = React.useState({ reviews: 0, users: 0 })
+
   React.useEffect(() => {
-    async function fetchData(): Promise<void> {
-      const res = await fetch('/api/metrics') as Response // this fetches metrics from: app/api/metrics/route.ts
-      const data = await res.json() as MetricsObject
-      // Set the target values to the fetched values
-      setRdbMetrics((prevState: RdbMetrics) => ({
-        ...prevState,
-        targetReviewCount: parseInt(data.totalReviews, 10),
-        targetUsersCount: parseInt(data.totalUsers, 10),
-        targetRequestsCount: parseInt(data.totalRequests, 10),
-      }))
-    }
+    let frame = 0
+    let cancelled = false
 
-    fetchData()
-  }, [])
+    async function load(): Promise<void> {
+      try {
+        const res = await fetch('/api/metrics')
+        if (!res.ok) return
+        const { totalReviews, totalUsers }: MetricsObject = await res.json()
+        if (cancelled) return
 
-  // Animate the metrics when they change
-  React.useEffect(() => {
-    function animate(): void {
-      setRdbMetrics((prevState: RdbMetrics) => {
-        let newReviewCount = prevState.currentReviewCount
-        let newUsersCount = prevState.currentUsersCount
-        let newRequestsCount = prevState.currentRequestsCount
-
-        // Increment the metrics by 2000% of the difference between the current and target values
-        if (prevState.currentReviewCount < prevState.targetReviewCount) {
-          newReviewCount += Math.ceil(
-            (prevState.targetReviewCount - prevState.currentReviewCount) / 2000,
-          )
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          setCounts({ reviews: totalReviews, users: totalUsers })
+          return
         }
 
-        if (prevState.currentUsersCount < prevState.targetUsersCount) {
-          newUsersCount += Math.ceil(
-            (prevState.targetUsersCount - prevState.currentUsersCount) / 2000,
-          )
+        const start = performance.now()
+        const step = (now: number): void => {
+          const progress = Math.min((now - start) / ANIMATION_MS, 1)
+          const eased = easeOutCubic(progress)
+          setCounts({ reviews: Math.round(totalReviews * eased), users: Math.round(totalUsers * eased) })
+          if (progress < 1) frame = requestAnimationFrame(step)
         }
-
-        if (prevState.currentRequestsCount < prevState.targetRequestsCount) {
-          newRequestsCount += Math.ceil(
-            (prevState.targetRequestsCount - prevState.currentRequestsCount) / 2000,
-          )
-        }
-
-        return {
-          ...prevState,
-          currentReviewCount: newReviewCount,
-          currentUsersCount: newUsersCount,
-          currentRequestsCount: newRequestsCount,
-        }
-      })
-
-      // Schedule the next frame if the animation is not finished
-      if (
-        rdbMetrics.currentReviewCount !== rdbMetrics.targetReviewCount ||
-        rdbMetrics.currentUsersCount !== rdbMetrics.targetUsersCount ||
-        rdbMetrics.currentRequestsCount !== rdbMetrics.targetRequestsCount
-      ) {
-        requestAnimationFrame(animate)
+        frame = requestAnimationFrame(step)
+      } catch (err) {
+        console.error(err)
       }
     }
 
-    // Start the animation
-    requestAnimationFrame(animate)
-  }, [rdbMetrics])
+    load()
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(frame)
+    }
+  }, [])
 
-  return rdbMetrics
+  return counts
 }

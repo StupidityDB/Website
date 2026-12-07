@@ -1,10 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    './pages/**/*.{js,ts,jsx,tsx}',
-    './components/**/*.{js,ts,jsx,tsx}',
-    './app/**/*.{js,ts,jsx,tsx}',
-  ],
+  content: ['./components/**/*.{js,ts,jsx,tsx}', './app/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
@@ -20,13 +16,18 @@ module.exports = {
           3: '#313338',
           4: '#383a40',
           5: '#4e5058',
+          hover: '#2e3035',
+          avatar: '#35393e',
+          divider: '#3f4147',
+          line: '#1f2023',
         },
+        // Discord's message text and muted placeholder greys
+        message: '#dbdee1',
+        muted: '#80848e',
       },
       fontFamily: {
-        sans: ['gg sans', 'system-ui', 'sans-serif'],
-      },
-      transitionProperty: {
-        'bg': 'background-color',
+        sans: ['var(--font-gg-sans)', 'system-ui', 'sans-serif'],
+        'sans-italic': ['var(--font-gg-sans-italic)', 'var(--font-gg-sans)', 'system-ui', 'sans-serif'],
       },
       keyframes: {
         'dialog-in': {
@@ -44,7 +45,5 @@ module.exports = {
       },
     },
   },
-  plugins: [
-    require('tailwind-scrollbar'),
-  ],
+  plugins: [require('tailwind-scrollbar')],
 }
