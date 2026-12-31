@@ -4,17 +4,23 @@ export const runtime = 'edge'
 
 import React from 'react'
 import { useParams } from 'next/navigation'
+import Link from 'next/link'
 import Image from 'next/image'
 import { ToastContainer } from 'react-toastify'
-import { FaDiscord, FaPaperPlane, FaCode, FaCheck, FaExclamationTriangle } from 'react-icons/fa'
+import { FaDiscord, FaPaperPlane, FaCode, FaCheck, FaChevronLeft, FaChevronRight } from 'react-icons/fa'
 import 'react-toastify/dist/ReactToastify.css'
+import '@discord-mana/tokens/primitives.css'
+import '@discord-mana/tokens/themes/dark.css'
+import './reviews.css'
 
 import { getCookieItem } from '@global/functions/cookieUtils'
 import { getReviews, getUserInfoByID, addReview, deleteReview, reportReview, voteReview, getReviewVotes } from '@global/functions/RDBAPI'
 import { Review, Badge, GetUser } from '@global/functions/interface'
 import { notify } from '@global/functions/showToast'
 import DiscordMessage from '@global/components/DiscordMessage'
-import LoadingSkeleton from '@global/app/LoadingSkeleton'
+
+const PAGE_SIZE = 50
+const LOGIN_URL = 'https://discord.com/api/oauth2/authorize?client_id=915703782174752809&redirect_uri=https%3A%2F%2Fmanti.vendicated.dev%2Fapi%2Freviewdb%2Fauthweb&response_type=code&scope=identify'
 
 interface UserProfile {
   discordID: string
@@ -25,462 +31,197 @@ interface UserProfile {
   optedOut: boolean
 }
 
-const ProfilePage: React.FC = () => {
-  const params = useParams()
-  const discordID = params.id as string
-
-  // State
+function ReviewProfile({ discordID }: { discordID: string }): JSX.Element {
   const [profile, setProfile] = React.useState<UserProfile | null>(null)
   const [reviews, setReviews] = React.useState<Review[]>([])
-  const [reviewCount, setReviewCount] = React.useState<number>(0)
-  const [userVotes, setUserVotes] = React.useState<Record<number, boolean | undefined>>({}) // reviewID -> isUpvote
+  const [reviewCount, setReviewCount] = React.useState(0)
+  const [page, setPage] = React.useState(1)
+  const [hasNextPage, setHasNextPage] = React.useState(false)
   const [loading, setLoading] = React.useState(true)
+  const [error, setError] = React.useState(false)
+  const [refresh, setRefresh] = React.useState(0)
+  const [optedOut, setOptedOut] = React.useState<boolean | undefined>()
+  const [userVotes, setUserVotes] = React.useState<Record<number, boolean | undefined>>({})
+  const [pendingVotes, setPendingVotes] = React.useState<Record<number, boolean>>({})
+  const voting = React.useRef(new Set<number>())
+  const listRef = React.useRef<HTMLDivElement>(null)
   const [comment, setComment] = React.useState('')
   const [submitting, setSubmitting] = React.useState(false)
   const [copied, setCopied] = React.useState(false)
-
-  // Current logged in user info
   const [token, setToken] = React.useState<string | null>(null)
   const [currentUser, setCurrentUser] = React.useState<GetUser | null>(null)
+  const [votesReady, setVotesReady] = React.useState(false)
 
   React.useEffect(() => {
-    const t = getCookieItem({ key: 'rdbToken', defaultValue: null })
-    setToken(t)
-    const userInfo = getCookieItem({ key: 'rdbUserInfo', defaultValue: null })
-    if (userInfo) {
-      try {
-        setCurrentUser(JSON.parse(userInfo))
-      } catch (e) {
-        console.error(e)
-      }
-    }
-  }, [])
-
-  // Load all page data
-  const loadData = async (): Promise<void> => {
+    let active = true
+    setToken(getCookieItem({ key: 'rdbToken', defaultValue: null }))
     try {
-      setLoading(true)
-
-      // 1. Fetch profile info
-      const prof = await getUserInfoByID({ discordID })
-      if (!prof) {
-        setProfile({
-          discordID,
-          username: `Discord User (${discordID})`,
-          profilePhoto: '/defaultAvatar.png',
-          badges: [],
-          type: 0,
-          optedOut: false
-        })
-      } else {
-        setProfile(prof)
-      }
-
-      // 2. Fetch reviews
-      const reviewsRes = await getReviews({ discordID })
-      if (reviewsRes && reviewsRes.success !== false) {
-        // filter out system warnings/opt-out reviews or empty reviews if needed,
-        // but let's keep all and sort them (newest at bottom for Discord layout!)
-        // Actually, Go backend returns list sorted newest first. Discord has oldest first.
-        // We will reverse them or display them in traditional scroll order.
-        const sortedReviews = [...(reviewsRes.reviews || [])].reverse()
-        setReviews(sortedReviews)
-        
-        const count = reviewsRes.reviewCount ?? reviewsRes.review_count ?? sortedReviews.length
-        setReviewCount(count)
-      }
-
-      // 3. Fetch votes if user is logged in
-      const activeToken = getCookieItem({ key: 'rdbToken', defaultValue: null })
-      if (activeToken) {
-        const votesRes = await getReviewVotes({ discordID, token: activeToken })
-        if (votesRes && votesRes.success) {
-          const voteMap: Record<number, boolean> = {}
-          votesRes.votes.forEach((v) => {
-            voteMap[v.reviewID] = v.isUpvote
-          })
-          setUserVotes(voteMap)
-        }
-      }
-    } catch (err) {
-      console.error(err)
-      notify({ message: 'Failed to load profile reviews.', type: 'error' })
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  React.useEffect(() => {
-    if (discordID) {
-      loadData()
-    }
+      setCurrentUser(JSON.parse(getCookieItem({ key: 'rdbUserInfo', defaultValue: 'null' })))
+    } catch { setCurrentUser(null) }
+    getUserInfoByID({ discordID }).then(prof => { if (active) setProfile(prof) })
+    return () => { active = false }
   }, [discordID])
 
-  // Handle direct review addition
-  const handleSendReview = async (e?: React.FormEvent): Promise<void> => {
-    if (e) e.preventDefault()
-    if (!comment.trim()) return
-    if (!token) {
-      notify({ message: 'You must be logged in to review.', type: 'error' })
-      return
-    }
+  React.useEffect(() => {
+    if (!token) return
+    let active = true
+    getReviewVotes({ discordID, token }).then(result => {
+      if (!active || !result?.success) return
+      setUserVotes(Object.fromEntries(result.votes.map(v => [v.reviewID, v.isUpvote])))
+      setVotesReady(true)
+    })
+    return () => { active = false }
+  }, [discordID, token])
 
+  React.useEffect(() => {
+    let active = true
+    setLoading(true)
+    setError(false)
+    listRef.current?.scrollTo({ top: 0 })
+    getReviews({ discordID, offset: (page - 1) * PAGE_SIZE }).then(result => {
+      if (!active) return
+      if (!result || result.success === false) {
+        setError(true)
+        setReviews([])
+        return
+      }
+      const entries = result.reviews || []
+      setReviews(entries)
+      setReviewCount(result.reviewCount ?? result.review_count ?? entries.filter(r => r.id !== 0).length)
+      setHasNextPage(result.hasNextPage ?? entries.filter(r => r.id !== 0).length >= PAGE_SIZE)
+      setOptedOut(result.hasOptedOut ?? result.optedOut)
+    }).catch(() => { if (active) setError(true) }).finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [discordID, page, refresh])
+
+  const username = profile?.username || `Discord User (${discordID})`
+  const isOptedOut = optedOut ?? profile?.optedOut ?? false
+  const reload = (): void => setRefresh(n => n + 1)
+
+  const handleSendReview = async (event?: React.FormEvent): Promise<void> => {
+    event?.preventDefault()
+    if (!comment.trim() || !token || submitting || isOptedOut || currentUser?.type === -1) return
     setSubmitting(true)
     try {
-      const res = await addReview({
-        discordID,
-        review: {
-          token,
-          comment: comment.trim(),
-          reviewtype: 0
-        }
-      })
-
-      if (res && res.success) {
-        notify({ message: res.message || 'Review added!', type: 'success' })
-        setComment('')
-        // reload data to fetch latest updates
-        await loadData()
-      } else {
-        notify({ message: res?.message || 'Failed to submit review.', type: 'error' })
+      const result = await addReview({ discordID, review: { token, comment: comment.trim(), reviewtype: 0 } })
+      if (!result?.success) {
+        notify({ message: result?.message || 'Failed to submit review.', type: 'error' })
+        return
       }
-    } catch (err) {
-      console.error(err)
-      notify({ message: (err as Error).message || 'An error occurred.', type: 'error' })
-    } finally {
-      setSubmitting(false)
-    }
+      notify({ message: result.message || 'Review saved!', type: 'success' })
+      setComment('')
+      setPage(1)
+      reload()
+    } finally { setSubmitting(false) }
   }
 
-  // Handle upvoting/downvoting
   const handleVote = async (reviewID: number, isUpvote: boolean): Promise<void> => {
-    if (!token) {
-      notify({ message: 'Log in to vote on reviews.', type: 'error' })
-      return
-    }
-
+    if (!token) { notify({ message: 'Log in to vote on reviews.', type: 'error' }); return }
+    if (!votesReady) { notify({ message: 'Your votes could not be loaded. Refresh the page and try again.', type: 'error' }); return }
+    if (voting.current.has(reviewID)) return
+    voting.current.add(reviewID)
+    setPendingVotes(prev => ({ ...prev, [reviewID]: true }))
     try {
-      // Optimistic state update
-      const currentVote = userVotes[reviewID]
-      if (currentVote === isUpvote) {
-        // Toggle off the vote
+      const result = await voteReview({ reviewID, token, isUpvote })
+      if (!result?.success) {
+        notify({ message: result?.message || 'Vote failed.', type: 'error' })
+        return
       }
-
-      const res = await voteReview({ reviewID, token, isUpvote })
-      if (res && res.success) {
-        // Update local state
-        setUserVotes((prev) => ({
-          ...prev,
-          [reviewID]: prev[reviewID] === isUpvote ? undefined : isUpvote
-        }))
-        // Refresh to update exact score counts from server
-        const reviewsRes = await getReviews({ discordID })
-        if (reviewsRes && reviewsRes.success !== false) {
-          const sortedReviews = [...(reviewsRes.reviews || [])].reverse()
-          setReviews(sortedReviews)
-          const count = reviewsRes.reviewCount ?? reviewsRes.review_count ?? sortedReviews.length
-          setReviewCount(count)
-        }
-      } else {
-        notify({ message: res?.message || 'Vote failed.', type: 'error' })
-      }
-    } catch (err) {
-      console.error(err)
+      const previous = userVotes[reviewID]
+      const next = previous === isUpvote ? undefined : isUpvote
+      const value = (v: boolean | undefined): number => v === undefined ? 0 : v ? 1 : -1
+      setUserVotes(prev => ({ ...prev, [reviewID]: next }))
+      setReviews(prev => prev.map(review => review.id === reviewID ? { ...review, score: (review.score || 0) + value(next) - value(previous) } : review))
+    } finally {
+      voting.current.delete(reviewID)
+      setPendingVotes(prev => ({ ...prev, [reviewID]: false }))
     }
   }
 
-  // Handle report review
   const handleReport = async (reviewID: number): Promise<void> => {
-    if (!token) {
-      notify({ message: 'Log in to report reviews.', type: 'error' })
-      return
-    }
-
-    if (!confirm('Are you sure you want to report this review for harassment or spam?')) return
-
-    try {
-      const res = await reportReview({ reviewID, token })
-      if (res && res.success) {
-        notify({ message: 'Review reported successfully.', type: 'success' })
-      } else {
-        notify({ message: res?.message || 'Failed to report review.', type: 'error' })
-      }
-    } catch (err) {
-      console.error(err)
-    }
+    if (!token || !confirm('Report this review for harassment or spam?')) return
+    const result = await reportReview({ reviewID, token })
+    notify({ message: result?.success ? 'Review reported.' : result?.message || 'Failed to report review.', type: result?.success ? 'success' : 'error' })
   }
 
-  // Handle delete review
   const handleDelete = async (reviewID: number): Promise<void> => {
-    if (!token) return
-
-    if (!confirm('Are you sure you want to permanently delete this review?')) return
-
-    try {
-      const res = await deleteReview({ reviewID, discordID, token })
-      if (res && res.success) {
-        notify({ message: 'Review deleted successfully.', type: 'success' })
-        setReviews((prev) => prev.filter((r) => r.id !== reviewID))
-        setReviewCount((prev) => Math.max(0, prev - 1))
-      } else {
-        notify({ message: res?.message || 'Failed to delete review.', type: 'error' })
-      }
-    } catch (err) {
-      console.error(err)
-    }
+    if (!token || !confirm('Permanently delete this review?')) return
+    const result = await deleteReview({ reviewID, discordID, token })
+    if (!result?.success) { notify({ message: result?.message || 'Failed to delete review.', type: 'error' }); return }
+    notify({ message: 'Review deleted.', type: 'success' })
+    reload()
   }
 
-  const handleCopyWidget = (): void => {
-    const code = `<iframe src="https://reviewdb.mantikafasi.dev/widget/${discordID}" width="100%" height="450" frameborder="0" style="border:none;border-radius:12px;"></iframe>`
-    navigator.clipboard.writeText(code).then(() => {
+  const copyEmbed = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(`<iframe src="https://reviewdb.mantikafasi.dev/widget/${discordID}" width="100%" height="450" style="border:0;border-radius:12px;"></iframe>`)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
-    })
+    } catch { notify({ message: 'Could not copy the embed code.', type: 'error' }) }
   }
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>): void => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      handleSendReview()
-    }
-  }
-
-  if (loading && !profile) {
-    return <LoadingSkeleton />
-  }
-
-  const isBanned = profile?.type === -1
-  const isOptedOut = profile?.optedOut || false
-  const activeUserBanned = currentUser?.type === -1
+  // Review count can include replies; use the API's hasNextPage to decide whether Next is available.
+  const lastPage = hasNextPage ? Math.max(page + 1, Math.ceil(reviewCount / PAGE_SIZE)) : page
+  const shownPages = Array.from(new Set([1, page - 1, page, page + 1, page === 1 ? 3 : page, lastPage].filter(p => p > 0 && p <= lastPage))).sort((a, b) => a - b)
 
   return (
-    <div className='flex flex-col lg:flex-row gap-4 sm:gap-6 w-full select-none lg:flex-1 lg:min-h-0 lg:overflow-hidden'>
-      
-      {/* SIDEBAR: Profile Card & Embed code */}
-      <div className='w-full lg:w-[280px] xl:w-[320px] flex-shrink-0 flex flex-col gap-4 lg:overflow-y-auto lg:pr-1 scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent'>
-        
-        {/* Discord Profile Card Design */}
-        <div className='bg-[#1e1f22] rounded-xl overflow-hidden shadow-2xl flex flex-col border border-slate-800/40'>
-          {/* Card Banner */}
-          <div className='h-20 bg-gradient-to-r from-blurple to-sky-500 relative w-full' />
-          
-          {/* Avatar Area */}
-          <div className='px-4 pb-4 relative flex flex-col'>
-            <div className='relative w-[80px] h-[80px] rounded-full overflow-hidden border-[6px] border-[#1e1f22] -mt-10 mb-2 bg-[#2b2d31]'>
-              <Image 
-                src={profile?.profilePhoto || '/defaultAvatar.png'}
-                alt={`${profile?.username || 'User'}'s avatar`}
-                fill
-                className='object-cover'
-                unoptimized
-              />
-            </div>
-
-            {/* Profile Info */}
-            <h2 className='text-xl font-bold text-white tracking-wide gg-bold flex items-center gap-2'>
-              {profile?.username}
-            </h2>
-            <span className='text-xs text-slate-400 font-mono select-all mt-0.5'>@{profile?.discordID}</span>
-
-            {/* Badges display on card */}
-            {profile?.badges && profile.badges.length > 0 && (
-              <div className='flex flex-wrap gap-1.5 mt-3 bg-[#111214] p-2 rounded-lg border border-slate-800/40'>
-                {profile.badges.map((badge: Badge, idx: number) => (
-                  <a
-                    key={badge.icon + idx}
-                    href={badge.redirectURL || '#'}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    className='relative w-6 h-6 hover:scale-110 transition-transform'
-                    title={badge.description || badge.name}
-                  >
-                    <Image
-                      src={badge.icon}
-                      alt={badge.name}
-                      fill
-                      className='object-contain'
-                      unoptimized
-                    />
-                  </a>
-                ))}
-              </div>
-            )}
-
-            {/* Premium details block */}
-            <div className='border-t border-slate-800 my-4 pt-4 flex flex-col gap-2.5 text-xs text-slate-300 gg-normal'>
-              <div className='flex justify-between items-center'>
-                <span className='text-slate-400'>Total Reviews</span>
-                <span className='bg-slate-800 px-2 py-0.5 rounded-full text-slate-200 font-semibold'>{reviewCount}</span>
-              </div>
-              <div className='flex justify-between items-center'>
-                <span className='text-slate-400'>Status</span>
-                <span>
-                  {isBanned ? (
-                    <span className='text-red-500 font-bold'>Banned</span>
-                  ) : isOptedOut ? (
-                    <span className='text-orange-500 font-bold'>Opted Out</span>
-                  ) : (
-                    <span className='text-green-500 font-bold'>Active</span>
-                  )}
-                </span>
+    <section className='theme-darker review-profile' aria-label={`${username}'s reviews`}>
+      <div className='review-panel'>
+        <header className='review-header'>
+          <div className='review-profile-title'>
+            <Image src={profile?.profilePhoto || '/defaultAvatar.png'} width={40} height={40} alt='' className='review-profile-avatar' onError={e => { if (e.currentTarget.getAttribute('src') !== '/defaultAvatar.png') e.currentTarget.src = '/defaultAvatar.png' }} unoptimized />
+            <div className='min-w-0'>
+              <h1>{username}&apos;s Reviews <span className='review-total'>({reviewCount.toLocaleString()} Reviews)</span></h1>
+              <div className='review-profile-meta'>
+                {profile?.badges?.map(badge => <Image key={badge.name + badge.icon} src={badge.icon} alt={badge.name} title={badge.description || badge.name} width={15} height={15} onError={e => { e.currentTarget.style.display = 'none' }} unoptimized />)}
+                {isOptedOut ? 'Reviews disabled' : profile?.type === -1 ? 'Banned' : 'ReviewDB profile'}
               </div>
             </div>
           </div>
-        </div>
-
-        {/* COPY WIDGET CODE BOX */}
-        <div className='bg-[#1e1f22] p-4 rounded-xl flex flex-col gap-3 shadow-2xl border border-slate-800/40'>
-          <div className='flex items-center gap-2 text-sky-400 font-semibold text-sm gg-semibold'>
-            <FaCode />
-            <span>Profile Widget Embed</span>
+          <div className='review-header-actions'>
+            <button type='button' className='review-icon-button' onClick={copyEmbed} title={copied ? 'Copied' : 'Copy embed code'} aria-label={copied ? 'Copied embed code' : 'Copy embed code'}>{copied ? <FaCheck /> : <FaCode />}</button>
+            <Link href='/leaderboard' className='review-icon-button' title='Back to leaderboard' aria-label='Back to leaderboard'>✕</Link>
           </div>
-          <p className='text-xs text-slate-400 leading-relaxed gg-normal'>
-            Copy this HTML to embed reviews for this user on your own website or blog!
-          </p>
-          <button
-            onClick={handleCopyWidget}
-            className={`flex justify-center items-center gap-2 py-2 px-3 rounded-lg text-xs font-semibold select-none transition-colors duration-200 ${
-              copied
-                ? 'bg-green-600 text-white'
-                : 'bg-sky-600/20 hover:bg-sky-600/35 text-sky-400 border border-sky-500/20'
-            }`}
-          >
-            {copied ? (
-              <>
-                <FaCheck />
-                <span>Copied Code!</span>
-              </>
-            ) : (
-              <>
-                <span>Copy Embed Code</span>
-              </>
-            )}
-          </button>
-        </div>
-
-      </div>
-
-      {/* CHAT CONTAINER: Channel structure and list of messages */}
-      <div className='flex-1 bg-[#313338] rounded-xl border border-slate-800/25 flex flex-col overflow-hidden h-[70dvh] lg:h-auto lg:min-h-0 shadow-2xl'>
-        
-        {/* Channel Header Bar */}
-        <div className='h-12 border-b border-[#1f2023] px-4 flex items-center justify-between bg-[#313338] select-none flex-shrink-0 z-10'>
-          <div className='flex items-center gap-2'>
-            <span className='text-slate-400 text-2xl font-light'>#</span>
-            <span className='text-white font-bold tracking-wide gg-bold'>reviews-for-{profile?.username}</span>
-          </div>
-          {isOptedOut && (
-            <div className='flex items-center gap-2 text-xs bg-orange-500/10 border border-orange-500/30 text-orange-400 px-2 py-1 rounded-md'>
-              <FaExclamationTriangle />
-              <span>Reviews Disabled</span>
-            </div>
-          )}
-        </div>
-
-        {/* Scrollable Message List */}
-        <div className='flex-1 overflow-y-auto px-2 py-4 flex flex-col gap-2 scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent'>
-          
-          {/* Welcome Message (shown at top of thread or if empty) */}
-          {reviews.length === 0 ? (
-            <div className='p-6 flex flex-col justify-center items-start text-left max-w-lg mt-auto mb-auto ml-4 select-none'>
-              <div className='bg-[#383a40] p-4 rounded-full text-slate-200 mb-4 text-3xl'>
-                <FaDiscord />
-              </div>
-              <h1 className='text-white text-3xl font-extrabold mb-2 gg-bold'>Welcome to @{profile?.username}&apos;s profile reviews!</h1>
-              <p className='text-slate-400 gg-normal leading-relaxed text-sm mb-4'>
-                This is the start of reviews for this user. Say something nice, write a review, and let others know about your experience!
-              </p>
-            </div>
+        </header>
+        <div ref={listRef} className='review-list' aria-busy={loading}>
+          {loading ? (
+            <div className='review-loading' role='status'>Loading reviews…</div>
+          ) : error ? (
+            <div className='review-empty' role='alert'><p>Couldn&apos;t load reviews.</p><button type='button' className='review-primary' onClick={reload}>Try again</button></div>
           ) : (
-            <div className='flex flex-col w-full'>
-              {/* Start of thread marker */}
-              <div className='px-4 pt-4 pb-6 border-b border-[#3f4147]/40 mb-4 select-none'>
-                <div className='bg-[#383a40] w-14 h-14 rounded-full flex items-center justify-center text-slate-200 text-3xl mb-3'>
-                  #
-                </div>
-                <h2 className='text-white text-2xl font-bold gg-bold'>Welcome to the beginning of @{profile?.username}&apos;s history!</h2>
-                <p className='text-slate-400 text-sm gg-normal mt-1'>This is the absolute beginning of the reviews for @{profile?.username}.</p>
-              </div>
-
-              {/* Render Discord Chat Messages */}
-              <div className='flex flex-col gap-1 w-full'>
-                {reviews.map((rev) => (
-                  <DiscordMessage
-                    key={rev.id}
-                    review={rev}
-                    currentUserId={currentUser?.discordID || null}
-                    userVote={userVotes[rev.id]}
-                    isProfileOwner={currentUser?.discordID === discordID}
-                    isAdmin={currentUser?.type === 1}
-                    onVote={(isUpvote) => handleVote(rev.id, isUpvote)}
-                    onDelete={() => handleDelete(rev.id)}
-                    onReport={() => handleReport(rev.id)}
-                  />
-                ))}
-              </div>
-            </div>
+            <>
+              {reviews.map(review => (
+                <DiscordMessage key={review.id} review={review} currentUserId={currentUser?.discordID || null} userVote={userVotes[review.id]} isProfileOwner={currentUser?.discordID === discordID} isAdmin={currentUser?.type === 1} voting={!!pendingVotes[review.id]} onVote={v => handleVote(review.id, v)} onDelete={() => handleDelete(review.id)} onReport={() => handleReport(review.id)} />
+              ))}
+              {!reviews.some(r => r.id !== 0) && <div className='review-empty'><strong>{page > 1 ? 'No reviews on this page' : 'No reviews yet'}</strong><p>{page > 1 ? 'Choose an earlier page.' : isOptedOut ? 'This user has disabled reviews.' : 'Be the first to leave a review.'}</p></div>}
+            </>
           )}
-
         </div>
-
-        {/* Discord Chat input Box */}
-        <div className='p-4 pt-0 select-none flex-shrink-0 bg-[#313338]'>
-          {activeUserBanned ? (
-            <div className='w-full bg-[#2b2d31] p-4 rounded-xl text-center text-red-500 font-semibold gg-semibold flex items-center justify-center gap-2 border border-red-500/20'>
-              <FaExclamationTriangle />
-              <span>You are banned from ReviewDB and cannot post reviews.</span>
-            </div>
-          ) : isOptedOut ? (
-            <div className='w-full bg-[#2b2d31] p-4 rounded-xl text-center text-orange-400 font-semibold gg-semibold flex items-center justify-center gap-2 border border-orange-500/20'>
-              <FaExclamationTriangle />
-              <span>This user has opted out of ReviewDB. Review submission is disabled.</span>
-            </div>
+        <footer className='review-footer'>
+          {currentUser?.type === -1 || isOptedOut ? (
+            <p className='review-notice'>{isOptedOut ? 'This user has disabled reviews.' : 'You are banned from posting reviews.'}</p>
           ) : token ? (
-            <form onSubmit={handleSendReview} className='relative flex items-center bg-[#383a40] rounded-xl pr-3 pl-4 focus-within:ring-2 ring-blurple/50 transition-all'>
-              <textarea
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder={`Send a review to @${profile?.username}... (Press Enter to send, Shift+Enter for newline)`}
-                rows={1}
-                maxLength={1000}
-                className='flex-1 bg-transparent py-4 text-[#dbdee1] placeholder-[#80848e] text-[15px] outline-none border-none resize-none gg-normal leading-normal max-h-32 scrollbar-none'
-              />
-              <div className='flex items-center gap-2 ml-2'>
-                {comment.length > 800 && (
-                  <span className='text-xs text-slate-500 font-semibold'>{comment.length}/1000</span>
-                )}
-                <button
-                  type='submit'
-                  disabled={submitting || !comment.trim()}
-                  className='p-2 bg-blurple hover:bg-blurple-dark disabled:bg-slate-600 text-white rounded-lg transition-colors cursor-pointer disabled:cursor-not-allowed shadow-md'
-                >
-                  <FaPaperPlane size={14} />
-                </button>
-              </div>
+            <form className='review-compose' onSubmit={handleSendReview}>
+              <textarea aria-label={`Review ${username}`} value={comment} onChange={e => setComment(e.target.value)} rows={2} maxLength={1000} placeholder={`Review @${username}`} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void handleSendReview() } }} />
+              {comment.length > 800 && <small>{comment.length}/1000</small>}
+              <button type='submit' className='review-icon-button review-send' disabled={submitting || !comment.trim()} aria-label='Send review' title='Send review'><FaPaperPlane /></button>
             </form>
           ) : (
-            <div className='w-full bg-[#2b2d31] p-4 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-4 border border-slate-800/40 shadow-inner'>
-              <div className='flex flex-col text-left'>
-                <span className='text-slate-300 font-bold gg-bold text-[15px]'>Want to leave a review for this user?</span>
-                <span className='text-slate-400 text-xs gg-normal mt-0.5'>Log in securely with your Discord account to get started.</span>
-              </div>
-              <a
-                href='https://discord.com/api/oauth2/authorize?client_id=915703782174752809&redirect_uri=https%3A%2F%2Fmanti.vendicated.dev%2Fapi%2Freviewdb%2Fauthweb&response_type=code&scope=identify'
-                className='flex items-center gap-2 bg-[#5865F2] hover:bg-[#4752C4] text-white py-2 px-4 rounded-lg text-sm font-bold shadow transition duration-150 transform hover:scale-[1.02]'
-              >
-                <FaDiscord />
-                <span>Login with Discord</span>
-              </a>
-            </div>
+            <div className='review-compose review-login'><span>Review @{username}</span><a className='review-primary' href={LOGIN_URL}><FaDiscord /> <span>Log in</span></a></div>
           )}
-        </div>
-
+          <nav className='review-pagination' aria-label='Review pages'>
+            <button type='button' aria-label='Previous' disabled={page === 1 || loading} onClick={() => setPage(p => p - 1)}><FaChevronLeft size={11} /> <span>Previous</span></button>
+            {shownPages.map((p, i) => <React.Fragment key={p}>{i > 0 && p - shownPages[i - 1] > 1 && <span>…</span>}<button type='button' aria-label={`Page ${p}`} aria-current={page === p ? 'page' : undefined} disabled={loading} onClick={() => setPage(p)}>{p}</button></React.Fragment>)}
+            <button type='button' aria-label='Next' disabled={!hasNextPage || loading} onClick={() => setPage(p => p + 1)}><span>Next</span> <FaChevronRight size={11} /></button>
+          </nav>
+        </footer>
       </div>
-
       <ToastContainer />
-    </div>
+    </section>
   )
 }
 
-export default ProfilePage
+export default function ProfilePage(): JSX.Element {
+  const discordID = useParams().id as string
+  return <ReviewProfile key={discordID} discordID={discordID} />
+}

@@ -66,6 +66,9 @@ export interface GetReviews {
   reviews: Review[];
   reviewCount?: number;
   review_count?: number;
+  hasNextPage?: boolean;
+  optedOut?: boolean;
+  hasOptedOut?: boolean;
 }
 
 /* adding reviews */
