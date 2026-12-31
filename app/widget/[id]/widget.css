@@ -1,0 +1,116 @@
+/* The embed shares the profile's Discord Mana theme and message component.
+   Its dimensions are driven solely by the iframe, never the host page. */
+.review-widget {
+  --widget-scale: 1;
+  --widget-body-size: calc(14px * var(--widget-scale));
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--review-panel);
+  font-size: var(--widget-body-size);
+}
+.widget-header {
+  display: flex;
+  align-items: center;
+  gap: calc(10px * var(--widget-scale));
+  padding: calc(12px * var(--widget-scale)) calc(14px * var(--widget-scale));
+  border-bottom: 1px solid var(--review-border);
+  flex-shrink: 0;
+}
+.widget-avatar-link { flex-shrink: 0; border-radius: 50%; }
+.widget-profile-avatar {
+  width: calc(40px * var(--widget-scale));
+  height: calc(40px * var(--widget-scale));
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--background-surface-high, #313338);
+}
+.widget-profile { flex: 1; min-width: 0; }
+.widget-title { font-weight: 700; font-size: calc(16px * var(--widget-scale)); line-height: 1.2; }
+.widget-title a { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.widget-title a:hover { text-decoration: underline; }
+.widget-profile-meta {
+  display: flex; align-items: center; gap: 5px; color: var(--review-muted);
+  font-size: calc(12px * var(--widget-scale)); margin-top: 4px;
+  overflow: hidden; white-space: nowrap;
+}
+.widget-profile-badge { width: calc(15px * var(--widget-scale)); height: calc(15px * var(--widget-scale)); flex-shrink: 0; object-fit: contain; }
+.widget-open {
+  display: flex; align-items: center; gap: 6px; border: 1px solid var(--review-border);
+  border-radius: 6px; color: var(--review-text); padding: 7px 9px;
+  font-size: calc(12px * var(--widget-scale)); font-weight: 600; white-space: nowrap; flex-shrink: 0;
+}
+.widget-open:hover { background: var(--review-hover); }
+.widget-list {
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden;
+  padding: 6px 8px; scrollbar-width: thin;
+  scrollbar-color: var(--background-surface-highest, #4e5058) transparent;
+}
+.review-widget .review-row {
+  gap: calc(10px * var(--widget-scale));
+  padding: calc(9px * var(--widget-scale)) calc(7px * var(--widget-scale));
+  min-height: calc(52px * var(--widget-scale));
+  border-radius: 6px;
+}
+.review-widget .review-avatar { width: calc(34px * var(--widget-scale)); height: calc(34px * var(--widget-scale)); }
+.review-widget .review-message-meta { font-size: calc(13px * var(--widget-scale)); gap: 4px 6px; }
+.review-widget .review-author { color: var(--review-text); }
+.review-widget .review-message-meta time { font-size: calc(11px * var(--widget-scale)); }
+.review-widget .review-comment { font-size: var(--widget-body-size); margin-top: 3px; line-height: 1.4; }
+.review-widget .review-vote { min-width: 22px; font-size: calc(12px * var(--widget-scale)); align-self: flex-start; padding-top: 2px; }
+.widget-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center; gap: 6px;
+  flex-shrink: 0; padding: 8px 12px;
+  border-top: 1px solid var(--review-border);
+}
+.widget-brand { display: flex; align-items: center; gap: 5px; color: var(--review-muted); font-size: 12px; font-weight: 600; white-space: nowrap; justify-self: start; }
+.widget-brand img { width: 19px; height: 19px; object-fit: contain; }
+.widget-brand:hover { color: var(--review-text); }
+.widget-pagination { display: flex; align-items: center; gap: 3px; color: var(--review-muted); }
+.widget-pagination button {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 6px; color: var(--review-text); font-size: 11px;
+}
+.widget-pagination button:hover:enabled { background: var(--review-hover); }
+.widget-pagination button:disabled { opacity: .35; cursor: not-allowed; }
+.widget-page-number { font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.widget-write { display: flex; align-items: center; gap: 6px; justify-self: end; border-radius: 6px; padding: 7px 9px; color: white; background: var(--review-accent); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.widget-write:hover { filter: brightness(1.1); }
+.widget-empty { height: 100%; min-height: 76px; padding: 12px; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 7px; text-align: center; color: var(--review-muted); font-size: 12px; }
+.widget-empty > svg { width: 24px; height: 24px; opacity: .7; }
+.widget-empty strong { color: var(--review-text); font-size: 15px; }
+.widget-retry { border: 1px solid var(--review-border); padding: 6px 12px; border-radius: 6px; color: var(--review-text); }
+.widget-retry:hover { background: var(--review-hover); }
+.widget-loading { display: grid; gap: 6px; }
+.widget-skeleton-row { display: flex; align-items: center; gap: 10px; padding: 9px 7px; opacity: .6; animation: widget-pulse 1.2s ease-in-out infinite alternate; }
+.widget-skeleton-avatar { width: calc(34px * var(--widget-scale)); height: calc(34px * var(--widget-scale)); border-radius: 50%; background: var(--background-mod-normal, #313338); }
+.widget-skeleton-lines { flex: 1; display: grid; gap: 8px; }
+.widget-skeleton-lines div { height: 9px; width: 36%; border-radius: 4px; background: var(--background-mod-normal, #313338); }
+.widget-skeleton-lines div + div { width: 68%; }
+@keyframes widget-pulse { to { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .widget-skeleton-row { animation: none; } }
+.review-widget :is(a,button):focus-visible { outline: 2px solid var(--border-focus, #5865f2); outline-offset: 2px; }
+@media (max-width: 380px) {
+  .widget-open span { display: none; }
+  .widget-open { padding: 8px; }
+  .widget-header { padding: 10px; }
+  .widget-footer { padding: 5px 8px; gap: 4px; }
+  .widget-pagination button { width: 26px; }
+  .widget-write { padding: 7px; font-size: 11px; }
+}
+@media (max-width: 290px) {
+  .widget-brand span, .widget-write span { display: none; }
+  .widget-brand, .widget-write { padding: 6px; }
+  .widget-list { padding: 4px; }
+}
+@media (max-height: 220px) {
+  .widget-header { padding-block: 6px; }
+  .widget-profile-avatar { width: 30px; height: 30px; }
+  .widget-footer { padding-block: 4px; }
+}

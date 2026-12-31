@@ -1,11 +1,15 @@
 /* Discord Mana provides theme primitives; keep the theme scoped to this page. */
-.review-profile {
+.review-profile, .review-widget {
   --review-panel: var(--background-base-lower, #1a1b1e);
   --review-hover: var(--background-mod-muted, #26272b);
   --review-text: var(--text-default, #dbdee1);
   --review-muted: var(--text-muted, #949ba4);
   --review-border: var(--border-subtle, #33353a);
   --review-accent: var(--background-brand, #5865f2);
+  color: var(--review-text);
+  font-family: 'gg sans', system-ui, sans-serif;
+}
+.review-profile {
   display: grid;
   flex: 1;
   grid-template-columns: clamp(250px, 20vw, 330px) minmax(0, 1fr);
@@ -13,8 +17,6 @@
   align-items: start;
   min-width: 0;
   width: 100%;
-  color: var(--review-text);
-  font-family: 'gg sans', system-ui, sans-serif;
 }
 .review-panel {
   width: 100%;
