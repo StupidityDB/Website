@@ -6,8 +6,12 @@ export const API_BASE_URL = 'https://manti.vendicated.dev' as string
 
 // functions
 
+const pendingViewerRequests = new Map<string, Promise<GetUser>>()
+
 export function getRdbUser({ token }: { token: string }): Promise<GetUser> {
-  return fetch(`${API_BASE_URL}/api/reviewdb/users`, {
+  const pending = pendingViewerRequests.get(token)
+  if (pending) return pending
+  const request = fetch(`${API_BASE_URL}/api/reviewdb/users`, {
     method: 'POST',
     headers: {},
     body: JSON.stringify({
@@ -19,6 +23,9 @@ export function getRdbUser({ token }: { token: string }): Promise<GetUser> {
       console.log(err)
       return null
     })
+    .finally(() => { pendingViewerRequests.delete(token) })
+  pendingViewerRequests.set(token, request)
+  return request
 }
 
 export function getReviews({ discordID, offset = 0 }: { discordID: string; offset?: number }): Promise<GetReviews> {
@@ -165,6 +172,7 @@ export interface PublicProfile {
   badges: Badge[]
   type: number
   optedOut: boolean
+  reputation?: number
 }
 
 const profiles = new PublicCache<PublicProfile | null>(256)
@@ -173,22 +181,26 @@ let profileRetryAfter = 0
 
 export function getLeaderboard(): Promise<LeaderboardUser[]> {
   return leaderboards.get('leaderboard', async () => {
-    const response = await fetch('/api/public/leaderboard', { cache: 'no-store' })
+    const response = await fetch(`${API_BASE_URL}/api/reviewdb/leaderboard`, { cache: 'no-store', credentials: 'omit' })
     if (!response.ok) throw new Error('Leaderboard request failed (' + response.status + ')')
-    return { value: await response.json() as LeaderboardUser[], ttlMs: 60_000 }
+    const users: unknown = await response.json()
+    if (!Array.isArray(users)) throw new Error('Invalid leaderboard response')
+    return { value: users as LeaderboardUser[], ttlMs: 60_000 }
   })
 }
 
 export function getUserInfoByID({ discordID }: { discordID: string }): Promise<PublicProfile | null> {
   return profiles.get(discordID, async () => {
-    const response = await fetch('/api/public/users/' + encodeURIComponent(discordID), { cache: 'no-store' })
+    const response = await fetch(`${API_BASE_URL}/api/reviewdb/users/${encodeURIComponent(discordID)}`, { cache: 'no-store', credentials: 'omit' })
     if (response.status === 404) return { value: null, ttlMs: 30_000 }
     if (response.status === 429) {
       const seconds = Number(response.headers.get('Retry-After')) || 2
       profileRetryAfter = Date.now() + Math.max(1, seconds) * 1000
     }
     if (!response.ok) throw new Error('Profile request failed (' + response.status + ')')
-    return { value: await response.json() as PublicProfile, ttlMs: 60_000 }
+    const user = await response.json() as PublicProfile
+    if (user?.discordID !== discordID || typeof user.username !== 'string') throw new Error('Invalid profile response')
+    return { value: user, ttlMs: 60_000 }
   }).catch(() => null)
 }
 

@@ -8,6 +8,7 @@ import BottomBar from '@global/components/BottomBar'
 export default function LayoutWrapper({ children }: { children: React.ReactNode }): JSX.Element {
   const pathname = usePathname()
   const isWidget = pathname.startsWith('/widget')
+  const isReviewProfile = pathname.startsWith('/users/') || pathname === '/dashboard/me'
 
   if (isWidget) {
     return (
@@ -22,7 +23,7 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
       <TopBar />
 
       <main id='root' className='flex-1 min-h-0 overflow-y-auto scrollbarStyle'>
-        <div className='flex flex-col min-h-full w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6'>
+        <div className={`flex flex-col min-h-full w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 ${isReviewProfile ? 'max-w-none' : 'max-w-7xl'}`}>
           {children}
         </div>
       </main>
