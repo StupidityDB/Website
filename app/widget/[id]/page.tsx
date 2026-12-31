@@ -5,223 +5,133 @@ export const runtime = 'edge'
 import React from 'react'
 import { useParams } from 'next/navigation'
 import Image from 'next/image'
-import { FaComments } from 'react-icons/fa'
-import { getReviews, getUserInfoByID } from '@global/functions/RDBAPI'
-import { Review, Badge } from '@global/functions/interface'
+import { FaChevronLeft, FaChevronRight, FaExternalLinkAlt, FaCommentAlt } from 'react-icons/fa'
+import { getReviews, getUserInfoByID, PublicProfile } from '@global/functions/RDBAPI'
+import { Review } from '@global/functions/interface'
+import DiscordMessage from '@global/components/DiscordMessage'
+import '@discord-mana/tokens/primitives.css'
+import '@discord-mana/tokens/themes/dark.css'
+import '@global/components/reviews.css'
+import './widget.css'
 
-interface UserProfile {
-  discordID: string
-  username: string
-  profilePhoto: string
-  badges: Badge[]
-  type: number
-  optedOut: boolean
-}
+const PAGE_SIZE = 50
 
-const WidgetPage: React.FC = () => {
-  const params = useParams()
-  const discordID = params.id as string
-
-  // State
-  const [profile, setProfile] = React.useState<UserProfile | null>(null)
+function WidgetContent({ discordID }: { discordID: string }): JSX.Element {
+  const [profile, setProfile] = React.useState<PublicProfile | null>(null)
   const [reviews, setReviews] = React.useState<Review[]>([])
-  const [reviewCount, setReviewCount] = React.useState<number>(0)
+  const [count, setCount] = React.useState<number | null>(null)
+  const [page, setPage] = React.useState(1)
+  const [hasNextPage, setHasNextPage] = React.useState(false)
+  const [optedOut, setOptedOut] = React.useState<boolean | undefined>()
   const [loading, setLoading] = React.useState(true)
-  const [scale, setScale] = React.useState<number>(1.0)
-
-  const loadData = async (): Promise<void> => {
-    try {
-      setLoading(true)
-      const prof = await getUserInfoByID({ discordID })
-      if (!prof) {
-        setProfile({
-          discordID,
-          username: 'Discord User',
-          profilePhoto: '/defaultAvatar.png',
-          badges: [],
-          type: 0,
-          optedOut: false
-        })
-      } else {
-        setProfile(prof)
-      }
-
-      const reviewsRes = await getReviews({ discordID })
-      if (reviewsRes && reviewsRes.success !== false) {
-        const sortedReviews = [...(reviewsRes.reviews || [])].reverse()
-        setReviews(sortedReviews)
-        const count = reviewsRes.reviewCount ?? reviewsRes.review_count ?? sortedReviews.length
-        setReviewCount(count)
-      }
-    } catch (e) {
-      console.error(e)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const [error, setError] = React.useState(false)
+  const [refresh, setRefresh] = React.useState(0)
+  const [scale, setScale] = React.useState(1)
+  const listRef = React.useRef<HTMLDivElement>(null)
+  const username = profile?.username || 'Discord user'
+  const disabled = optedOut ?? profile?.optedOut ?? false
+  const publicProfile = '/users/' + encodeURIComponent(discordID)
+  const totalPages = count === null ? null : (!hasNextPage && !loading && !error ? page : Math.max(page, Math.ceil(count / PAGE_SIZE)))
 
   React.useEffect(() => {
-    if (discordID) {
-      loadData()
-    }
+    const requested = Number(new URLSearchParams(window.location.search).get('scale') ?? 1)
+    if (Number.isFinite(requested) && requested > 0) setScale(Math.min(2, Math.max(.75, requested)))
+  }, [])
+
+  React.useEffect(() => {
+    let active = true
+    getUserInfoByID({ discordID }).then(user => { if (active) setProfile(user) })
+    return () => { active = false }
   }, [discordID])
 
   React.useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search)
-      const s = params.get('scale')
-      if (s) {
-        const parsed = parseFloat(s)
-        if (!isNaN(parsed) && parsed > 0) {
-          setScale(parsed)
-        }
+    let active = true
+    setLoading(true)
+    setError(false)
+    listRef.current?.scrollTo({ top: 0 })
+
+    getReviews({ discordID, offset: (page - 1) * PAGE_SIZE }).then(result => {
+      if (!active) return
+      const hidden = result?.hasOptedOut ?? result?.optedOut
+      setOptedOut(hidden)
+      if (hidden) {
+        setReviews([])
+        setCount(0)
+        setHasNextPage(false)
+        return
       }
-    }
-  }, [])
+      if (!result || result.success === false || !Array.isArray(result.reviews)) {
+        setError(true)
+        setReviews([])
+        return
+      }
 
-  const formatDiscordTimestamp = (timestampSeconds: number): string => {
-    const date = new Date(timestampSeconds * 1000)
-    const now = new Date()
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-    const yesterday = new Date(today.getTime() - 24 * 60 * 60 * 1000)
+      // The first response contains an artificial system warning. The widget
+      // is read-only, so show actual reviews instead of that composer warning.
+      const entries = result.reviews.filter(review => review.id !== 0)
+      setReviews(entries)
+      setCount(result.reviewCount ?? result.review_count ?? null)
+      setHasNextPage(result.hasNextPage ?? (entries.length >= PAGE_SIZE))
+    }).catch(() => { if (active) setError(true) }).finally(() => { if (active) setLoading(false) })
 
-    const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-
-    if (date.getTime() >= today.getTime()) {
-      return `Today at ${timeStr}`
-    } else if (date.getTime() >= yesterday.getTime()) {
-      return `Yesterday at ${timeStr}`
-    } else {
-      return `${date.toLocaleDateString()}`
-    }
-  }
-
-  if (loading && !profile) {
-    return (
-      <div className='flex flex-col items-center justify-center h-screen w-full bg-[#313338] text-slate-400 gap-3'>
-        <div className='animate-spin rounded-full h-8 w-8 border-b-2 border-sky-500' />
-        <span className='text-xs gg-normal'>Loading reviews...</span>
-      </div>
-    )
-  }
+    return () => { active = false }
+  }, [discordID, page, refresh])
 
   return (
-    <div 
-      className='flex flex-col h-full w-full bg-[#313338] select-none text-slate-100 p-0 m-0 border-none'
-      style={scale !== 1.0 ? { zoom: scale } : {}}
-    >
-      
-      {/* Widget Header Bar */}
-      <div className='h-12 border-b border-[#1f2023] px-3 flex items-center justify-between bg-[#2b2d31] flex-shrink-0 z-10 shadow-sm'>
-        <div className='flex items-center gap-2 min-w-0'>
-          <div className='relative w-7 h-7 rounded-full overflow-hidden flex-shrink-0 bg-[#35393e]'>
-            <Image 
-              src={profile?.profilePhoto || '/defaultAvatar.png'}
-              alt='Profile Avatar'
-              fill
-              className='object-cover'
-              unoptimized
-            />
+    <section className='theme-darker review-widget' aria-label={`Reviews for ${username}`} style={{ '--widget-scale': scale } as React.CSSProperties}>
+      <header className='widget-header'>
+        <a className='widget-avatar-link' href={publicProfile} target='_blank' rel='noopener noreferrer' aria-label={`Open ${username}'s profile`}>
+          <Image src={profile?.profilePhoto || '/defaultAvatar.png'} alt='' width={40} height={40} className='widget-profile-avatar' onError={e => { if (e.currentTarget.getAttribute('src') !== '/defaultAvatar.png') e.currentTarget.src = '/defaultAvatar.png' }} unoptimized />
+        </a>
+        <div className='widget-profile'>
+          <h1 className='widget-title'><a href={publicProfile} target='_blank' rel='noopener noreferrer'>{username}</a></h1>
+          <div className='widget-profile-meta'>
+            <span>{disabled ? 'Reviews disabled' : count !== null ? `${count.toLocaleString()} review${count === 1 ? '' : 's'}` : 'Reviews'}</span>
+            {profile?.badges?.map((badge, i) => <Image key={badge.icon + i} width={15} height={15} src={badge.icon} alt={badge.name} title={badge.description || badge.name} className='widget-profile-badge' onError={e => { e.currentTarget.style.display = 'none' }} unoptimized />)}
           </div>
-          <span className='font-bold text-sm text-white truncate gg-bold'>@{profile?.username}</span>
-          <span className='text-[10px] bg-[#383a40] text-slate-300 px-1.5 py-0.5 rounded-full font-mono flex-shrink-0'>
-            {reviewCount} reviews
-          </span>
         </div>
-        
-      </div>
+        <a className='widget-open' href={publicProfile} target='_blank' rel='noopener noreferrer' title='Open full profile in a new tab' aria-label='Open full profile in a new tab'>
+          <span>View profile</span><FaExternalLinkAlt aria-hidden='true' />
+        </a>
+      </header>
 
-      {/* Message Thread */}
-      <div className='flex-1 overflow-y-auto px-1 py-3 flex flex-col gap-1.5 scrollbar-thin scrollbar-thumb-slate-800 scrollbar-track-transparent'>
-        {reviews.length === 0 ? (
-          <div className='flex flex-col items-center justify-center h-full text-center p-6 text-slate-400 select-none'>
-            <FaComments size={28} className='text-slate-500 mb-2' />
-            <h4 className='text-white font-semibold text-xs gg-semibold'>No reviews yet</h4>
-            <p className='text-[10px] mt-1 leading-normal max-w-[180px] gg-normal'>
-              Be the first to review @{profile?.username}! Click the button above.
-            </p>
+      <div ref={listRef} className='widget-list' aria-busy={loading}>
+        {loading ? (
+          <div className='widget-loading' role='status' aria-label='Loading reviews'>
+            {[0, 1, 2, 3].map(index => (
+              <div className='widget-skeleton-row' key={index} aria-hidden='true'>
+                <div className='widget-skeleton-avatar' /><div className='widget-skeleton-lines'><div /><div /></div>
+              </div>
+            ))}
           </div>
+        ) : disabled ? (
+          <div className='widget-empty' role='status'><FaCommentAlt aria-hidden='true' /><strong>Reviews disabled</strong><span>This user has opted out of ReviewDB.</span></div>
+        ) : error ? (
+          <div className='widget-empty' role='alert'><strong>Couldn&apos;t load reviews</strong><button type='button' className='widget-retry' onClick={() => setRefresh(value => value + 1)}>Try again</button></div>
+        ) : reviews.length ? (
+          reviews.map(review => <DiscordMessage key={review.id} review={review} readOnly />)
         ) : (
-          reviews.map((rev) => (
-            <div key={rev.id} className='flex items-start gap-2.5 px-3 py-1.5 hover:bg-[#2e3035]/30 rounded-md transition-colors w-full'>
-              {/* Sender Avatar */}
-              <div className='relative flex-shrink-0 w-7 h-7 rounded-full overflow-hidden select-none bg-[#35393e]'>
-                <Image
-                  src={rev.sender?.profilePhoto || '/defaultAvatar.png'}
-                  alt='Avatar'
-                  fill
-                  className='object-cover'
-                  unoptimized
-                />
-              </div>
-
-              {/* Message Details */}
-              <div className='flex-1 flex flex-col min-w-0'>
-                <div className='flex items-center gap-1.5'>
-                  <span className='text-xs font-semibold text-white truncate max-w-[120px] gg-semibold'>
-                    {rev.sender?.username || 'Unknown'}
-                  </span>
-                  
-                  {/* Badges */}
-                  {rev.sender?.badges && rev.sender.badges.length > 0 && (
-                    <div className='flex items-center gap-0.5 bg-[#1e1f22]/30 px-1 py-0.5 rounded'>
-                      {rev.sender.badges.slice(0, 2).map((badge, idx) => (
-                        <Image
-                          key={badge.icon + idx}
-                          src={badge.icon}
-                          alt={badge.name}
-                          width={10}
-                          height={10}
-                          className='object-contain'
-                          unoptimized
-                        />
-                      ))}
-                    </div>
-                  )}
-
-                  <span className='text-[9px] text-slate-400 gg-normal select-none flex-shrink-0'>
-                    {formatDiscordTimestamp(rev.timestamp)}
-                  </span>
-                </div>
-                <div className='text-xs text-[#dbdee1] break-words gg-normal whitespace-pre-wrap mt-0.5 leading-normal'>
-                  {rev.comment}
-                </div>
-              </div>
-            </div>
-          ))
+          <div className='widget-empty'><FaCommentAlt aria-hidden='true' /><strong>{page === 1 ? 'No reviews yet' : 'No reviews on this page'}</strong><span>{page === 1 ? 'Visit the profile to leave the first review.' : 'Choose an earlier page.'}</span></div>
         )}
       </div>
 
-      {/* Widget Footer: Discord invite layout */}
-      <div className='p-2.5 bg-[#2b2d31] border-t border-[#1f2023] flex items-center justify-between flex-shrink-0 select-none'>
-        <div className='flex items-center gap-2 min-w-0'>
-          <div className='relative w-7 h-7 rounded-lg overflow-hidden flex-shrink-0 bg-[#1e1f22] p-0.5 border border-slate-700/30'>
-            <Image 
-              src='/logo.png' 
-              alt='ReviewDB Logo' 
-              fill 
-              className='object-contain'
-              unoptimized
-            />
-          </div>
-          <div className='flex flex-col text-left min-w-0'>
-            <span className='text-slate-200 font-bold text-[10px] gg-bold truncate'>Review @{profile?.username}</span>
-            <span className='text-slate-400 text-[8px] gg-normal leading-none mt-0.5 truncate'>Powered by ReviewDB</span>
-          </div>
-        </div>
-        
-        <a
-          href={`https://reviewdb.mantikafasi.dev/users/${discordID}`}
-          target='_blank'
-          rel='noopener noreferrer'
-          className='bg-[#248046] hover:bg-[#1a6535] text-white py-1 px-3 rounded text-[10px] font-bold shadow-sm transition-colors duration-150 flex-shrink-0 gg-bold'
-        >
-          Review Profile
+      <footer className='widget-footer'>
+        <a className='widget-brand' href='/' target='_blank' rel='noopener noreferrer' aria-label='Powered by ReviewDB'>
+          <Image src='/logo.png' width={19} height={19} alt='' unoptimized />
+          <span>ReviewDB</span>
         </a>
-      </div>
-
-    </div>
+        <nav className='widget-pagination' aria-label='Review pages'>
+          <button type='button' disabled={page === 1 || loading} onClick={() => setPage(value => value - 1)} aria-label='Previous page' title='Previous page'><FaChevronLeft aria-hidden='true' /></button>
+          <span aria-live='polite' className='widget-page-number'>{page}{totalPages !== null && !disabled ? ` / ${totalPages}` : ''}</span>
+          <button type='button' disabled={!hasNextPage || loading || error} onClick={() => setPage(value => value + 1)} aria-label='Next page' title='Next page'><FaChevronRight aria-hidden='true' /></button>
+        </nav>
+        <a className='widget-write' href={publicProfile} target='_blank' rel='noopener noreferrer' title={disabled ? 'View profile in a new tab' : 'Write a review in a new tab'}><FaCommentAlt aria-hidden='true' /><span>{disabled ? 'View profile' : 'Write a review'}</span></a>
+      </footer>
+    </section>
   )
 }
 
-export default WidgetPage
+export default function WidgetPage(): JSX.Element {
+  const discordID = useParams().id as string
+  return <WidgetContent key={discordID} discordID={discordID} />
+}

@@ -159,7 +159,7 @@ export default function ReviewProfile({ discordID, viewer, ownView = false }: { 
 
   const copyEmbed = async (): Promise<void> => {
     try {
-      await navigator.clipboard.writeText(`<iframe src="https://reviewdb.mantikafasi.dev/widget/${discordID}" width="100%" height="450" style="border:0;border-radius:12px;"></iframe>`)
+      await navigator.clipboard.writeText(`<iframe src="https://reviewdb.mantikafasi.dev/widget/${discordID}" width="100%" height="450" title="ReviewDB reviews" style="border:0;border-radius:12px;"></iframe>`)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch { notify({ message: 'Could not copy the embed code.', type: 'error' }) }

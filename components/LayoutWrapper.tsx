@@ -12,7 +12,7 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
 
   if (isWidget) {
     return (
-      <div className='fixed inset-0 bg-[#313338] text-slate-100 overflow-hidden w-full h-full flex flex-col p-0 m-0 select-none'>
+      <div className='fixed inset-0 bg-surface-1 text-slate-100 overflow-hidden w-full h-full flex flex-col p-0 m-0'>
         {children}
       </div>
     )
