@@ -1,9 +1,6 @@
-/*
-  TODO:
-    add pagination to getReviews() and implement it in the frontend
-*/
+import { AddReview, Badge, DeleteReview, GetReviews, GetUser, LeaderboardUser, ReportReview, Review, Settings } from '@global/functions/interface'
 
-import { AddReview, DeleteReview, GetReviews, GetUser, LeaderboardUser, ReportReview, Review, Settings } from '@global/functions/interface'
+import { PublicCache } from './publicCache'
 
 export const API_BASE_URL = 'https://manti.vendicated.dev' as string
 
@@ -24,9 +21,10 @@ export function getRdbUser({ token }: { token: string }): Promise<GetUser> {
     })
 }
 
-export function getReviews({ discordID }: { discordID: string }): Promise<GetReviews> {
-  return fetch(`${API_BASE_URL}/api/reviewdb/users/${discordID}/reviews`, {
+export function getReviews({ discordID, offset = 0 }: { discordID: string; offset?: number }): Promise<GetReviews> {
+  return fetch(`${API_BASE_URL}/api/reviewdb/users/${discordID}/reviews?offset=${offset}`, {
     method: 'GET',
+    cache: 'no-store',
     headers: {},
   })
     .then((res) => res.json())
@@ -160,36 +158,83 @@ export function oauthGithub({ code, token }: { code: string, token:string }): Pr
   })
 }
 
-export async function getLeaderboard(): Promise<LeaderboardUser[]> {
-  return await fetch(`${API_BASE_URL}/api/reviewdb/leaderboard`, {
-    method: 'GET',
-    headers: {},
-  }).then((res) => res.json())
-}
-
-export function getUserInfoByID({ discordID }: { discordID: string }): Promise<{
+export interface PublicProfile {
   discordID: string
   username: string
   profilePhoto: string
-  badges: any[]
+  badges: Badge[]
   type: number
   optedOut: boolean
-} | null> {
-  return fetch(`${API_BASE_URL}/api/reviewdb/users/${discordID}`, {
-    method: 'GET',
-    headers: {},
-  })
-    .then((res) => {
-      if (res.status === 404) return null
-      return res.json()
-    })
-    .catch((err: Error) => {
-      console.log(err)
-      return null
-    })
 }
 
-export function voteReview({ reviewID, token, isUpvote }: { reviewID: number; token: string; isUpvote: boolean }): Promise<any> {
+const profiles = new PublicCache<PublicProfile | null>(256)
+const leaderboards = new PublicCache<LeaderboardUser[]>(1)
+let profileRetryAfter = 0
+
+export function getLeaderboard(): Promise<LeaderboardUser[]> {
+  return leaderboards.get('leaderboard', async () => {
+    const response = await fetch('/api/public/leaderboard', { cache: 'no-store' })
+    if (!response.ok) throw new Error('Leaderboard request failed (' + response.status + ')')
+    return { value: await response.json() as LeaderboardUser[], ttlMs: 60_000 }
+  })
+}
+
+export function getUserInfoByID({ discordID }: { discordID: string }): Promise<PublicProfile | null> {
+  return profiles.get(discordID, async () => {
+    const response = await fetch('/api/public/users/' + encodeURIComponent(discordID), { cache: 'no-store' })
+    if (response.status === 404) return { value: null, ttlMs: 30_000 }
+    if (response.status === 429) {
+      const seconds = Number(response.headers.get('Retry-After')) || 2
+      profileRetryAfter = Date.now() + Math.max(1, seconds) * 1000
+    }
+    if (!response.ok) throw new Error('Profile request failed (' + response.status + ')')
+    return { value: await response.json() as PublicProfile, ttlMs: 60_000 }
+  }).catch(() => null)
+}
+
+// Leaderboard placeholders are resolved lazily. Cap concurrent lookups and
+// space their starts; honor upstream's backoff instead of hammering Discord.
+interface QueuedProfile {
+  discordID: string
+  signal: AbortSignal
+  resolve: (_profile: PublicProfile | null) => void
+}
+const profileQueue: QueuedProfile[] = []
+let activeProfiles = 0
+let nextProfileStart = 0
+let profileTimer: ReturnType<typeof setTimeout> | undefined
+
+function drainProfileQueue(): void {
+  if (profileTimer !== undefined || activeProfiles >= 2) return
+  while (profileQueue[0]?.signal.aborted) profileQueue.shift()?.resolve(null)
+  if (!profileQueue.length) return
+  const wait = Math.max(nextProfileStart, profileRetryAfter) - Date.now()
+  if (wait > 0) {
+    profileTimer = setTimeout(() => {
+      profileTimer = undefined
+      drainProfileQueue()
+    }, wait)
+    return
+  }
+  const job = profileQueue.shift()!
+  activeProfiles++
+  nextProfileStart = Date.now() + 350
+  void getUserInfoByID({ discordID: job.discordID }).then(job.resolve).finally(() => {
+    activeProfiles--
+    drainProfileQueue()
+  })
+  drainProfileQueue()
+}
+
+export function getLeaderboardProfile(discordID: string, signal: AbortSignal): Promise<PublicProfile | null> {
+  if (signal.aborted) return Promise.resolve(null)
+  return new Promise(resolve => {
+    profileQueue.push({ discordID, signal, resolve })
+    drainProfileQueue()
+  })
+}
+
+export function voteReview({ reviewID, token, isUpvote }: { reviewID: number; token: string; isUpvote: boolean }): Promise<{ success: boolean; message?: string } | null> {
   return fetch(`${API_BASE_URL}/api/reviewdb/reviews/${reviewID}/vote`, {
     method: 'POST',
     headers: {

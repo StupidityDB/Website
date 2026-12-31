@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@discord-mana/tokens':
+        specifier: 1.2.0
+        version: 1.2.0
       '@types/node':
         specifier: 20.17.19
         version: 20.17.19
@@ -174,6 +177,9 @@ packages:
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
+
+  '@discord-mana/tokens@1.2.0':
+    resolution: {integrity: sha512-hE2bKg/r2l6rXFq5G5HK/0HwKZu4XTVZtrELTu+rUCcMYAOB58GZzYB3qJxZOxENIo0p4XODXJun7nbo7e0JsQ==}
 
   '@edge-runtime/format@2.2.1':
     resolution: {integrity: sha512-JQTRVuiusQLNNLe2W9tnzBlV/GvSVcozLl4XZHk5swnRZ/v6jp8TqR8P7sqmJsQqblDZ3EztcWmLDbhRje/+8g==}
@@ -4062,6 +4068,8 @@ snapshots:
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
+
+  '@discord-mana/tokens@1.2.0': {}
 
   '@edge-runtime/format@2.2.1': {}
 
