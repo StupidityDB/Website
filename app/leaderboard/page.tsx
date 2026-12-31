@@ -15,7 +15,7 @@ const rankStyles: Record<number, string> = {
 function LeaderboardRow({ user, index }: { user: LeaderboardUser; index: number }): JSX.Element {
   const ref = React.useRef<HTMLLIElement>(null)
   const [identity, setIdentity] = React.useState<{ username: string; avatarUrl: string } | null>(null)
-  const needsLookup = !user.username || user.username === 'Unknown User'
+  const needsLookup = !user.identity_managed && (!user.username || user.username === 'Unknown User')
 
   React.useEffect(() => {
     if (!needsLookup) return

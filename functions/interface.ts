@@ -173,4 +173,5 @@ export interface LeaderboardUser {
   discord_id : string;
   review_count: number;
   avatar_url: string;
+  identity_managed?: boolean; // ServerGo resolves identity asynchronously
 }
